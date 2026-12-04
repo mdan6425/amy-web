@@ -29,6 +29,7 @@ class SkyCanvas {
     this.view = { lst: 0, lat: 35, dome: 0, lines: 0, labels: 0, horizon: 0, bodies: 0, ecl: 0, dim: 1 };
     this.anim = null; this.drift = 0.35; this.bodies = []; this.moonAngle = 0; this.asc = null;
     this.focus = null; this.ready = false; this.paused = false; this.last = performance.now();
+    this.meteors = []; this.nextMeteor = performance.now() / 1000 + 5 + Math.random() * 6;
     this.resize(); addEventListener("resize", () => this.resize());
     document.addEventListener("visibilitychange", () => { this.paused = document.hidden; if (!this.paused) { this.last = performance.now(); requestAnimationFrame((t) => this.frame(t)); } });
     requestAnimationFrame((t) => this.frame(t));
@@ -166,6 +167,22 @@ class SkyCanvas {
       const r = s.size * (L.R / 420) ** 0.35;
       if (s.mag < 1.6) { ctx.fillStyle = `rgba(${s.col},${a * 0.18})`; ctx.beginPath(); ctx.arc(x, y, r * 3.2, 0, 7); ctx.fill(); }
       ctx.fillStyle = `rgba(${s.col},${a})`; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+    }
+    // Now and then, a shooting star: soft, quick, and never more than one at a time.
+    if (!REDUCED && starFade > 0.45 && !this.meteors.length && time > this.nextMeteor) {
+      const dir = Math.random() < 0.5 ? -1 : 1, ang = (18 + Math.random() * 30) * D2R;
+      const x0 = clamp(L.cx + (Math.random() * 2 - 1) * L.R * 0.55, w * 0.08, w * 0.92), y0 = clamp(L.cy - L.R * (0.15 + Math.random() * 0.5), h * 0.05, h * 0.6);
+      this.meteors.push({ x0, y0, dx: Math.cos(ang) * dir, dy: Math.sin(ang), v: 520 + Math.random() * 300, len: 90 + Math.random() * 90, life: 0.75 + Math.random() * 0.45, t0: time });
+      this.nextMeteor = time + 8 + Math.random() * 14;
+    }
+    this.meteors = this.meteors.filter((m) => time - m.t0 < m.life);
+    for (const m of this.meteors) {
+      const e = time - m.t0, p = e / m.life, a = Math.sin(Math.PI * p) * 0.85 * starFade;
+      const hx = m.x0 + m.dx * m.v * e, hy = m.y0 + m.dy * m.v * e, tl = m.len * Math.min(1, e * 4);
+      const tx = hx - m.dx * tl, ty = hy - m.dy * tl;
+      const gr = ctx.createLinearGradient(tx, ty, hx, hy); gr.addColorStop(0, "rgba(246,214,150,0)"); gr.addColorStop(1, `rgba(255,246,226,${a})`);
+      ctx.strokeStyle = gr; ctx.lineWidth = 1.3; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(hx, hy); ctx.stroke();
+      ctx.fillStyle = `rgba(255,240,210,${a * 0.35})`; ctx.beginPath(); ctx.arc(hx, hy, 2.6, 0, 7); ctx.fill();
     }
     // Bright star names
     if (v.labels > 0.01) {
@@ -384,8 +401,10 @@ const AMYPortal = (() => {
     const line = el("amyLine");
     line.classList.remove("in"); void line.offsetWidth;
     line.textContent = text; line.classList.add("in");
-    if (S.voiceOn && caps.tts && !opts.mute) speak(text);
+    if (S.voiceOn && caps.tts && !opts.mute && !P.fast) speak(opts.speak || text);
   }
+  // Gentler voice: on long reveal texts AMY speaks only the key line, and the rest stays on screen.
+  const keyLine = (t) => { const s = String(t || "").match(/[^.!?]+[.!?]+/g) || [String(t || "")]; let out = s[0]; if (out.split(/\s+/).length < 8 && s[1]) out += s[1]; return out.trim(); };
   function showCard(c) {
     const box = el("amyReveal");
     if (!c) { box.innerHTML = ""; box.hidden = true; return; }
@@ -419,7 +438,28 @@ const AMYPortal = (() => {
   }
   function ask(nodes) { const a = el("amyAsk"); a.innerHTML = ""; (Array.isArray(nodes) ? nodes : [nodes]).forEach((n) => a.appendChild(n)); const first = a.querySelector("input"); if (first && innerWidth > 760) setTimeout(() => first.focus(), 60); }
   function button(label, onClick, solid) { const b = document.createElement("button"); b.type = "button"; b.className = "btn" + (solid ? " solid" : ""); b.textContent = label; b.onclick = onClick; return b; }
-  const nextButton = (label = "Continue") => new Promise((res) => ask(button(label, () => res(), true)));
+  // Continue moves on by itself after a comfortable read (a thin gold line fills the button); a tap goes sooner,
+  // and touching AMY's panel holds the card for as long as they like. "Skip to my reading" skips the explanations.
+  let pending = null;
+  const nextButton = (label = "Continue", autoMs = 0) => new Promise((res) => {
+    if (P.fast && autoMs) { res(); return; }
+    const b = button(label, () => { clearTimeout(t); pending = null; res(); }, true);
+    let t = null;
+    if (autoMs && !REDUCED) {
+      b.classList.add("auto"); b.style.setProperty("--auto", autoMs + "ms");
+      t = setTimeout(() => { pending = null; res(); }, autoMs);
+      const hold = () => { clearTimeout(t); b.classList.remove("auto"); };
+      el("amyDock").addEventListener("pointerdown", hold, { once: true });
+    }
+    pending = () => { clearTimeout(t); pending = null; res(); };
+    ask(b);
+  });
+  const readMs = (t) => { const w = String(t || "").split(/\s+/).length; return clamp((S.voiceOn ? 2200 : 2600) + w * 260, 6000, 16000); };
+  function skipToReading() {
+    P.fast = true; try { if (caps.tts) caps.tts.stop(); } catch (e) { /* ignore */ }
+    const sk = document.getElementById("pSkipRead"); if (sk) sk.hidden = true;
+    if (pending) pending();
+  }
 
   /** Play a sequence of reveals: each sets the sky, shows a card, AMY speaks, then waits for Continue. */
   async function reveal(items) {
@@ -428,9 +468,9 @@ const AMYPortal = (() => {
       if (it.sky) await it.sky();
       sky.focus = it.focus || null;
       showCard(it.card);
-      say(it.text);
+      say(it.text, { speak: keyLine(it.text) });
       if (it.fact) addFact(it.fact[0], it.fact[1]);
-      await nextButton(it.next || "Continue");
+      await nextButton(it.next || "Continue", it.next ? 0 : readMs(it.text));
     }
     sky.focus = null;
   }
@@ -439,7 +479,7 @@ const AMYPortal = (() => {
   async function open(skyFirst) {
     await ensureSky();
     document.body.classList.add("has-sky", "in-portal");
-    el("portal").hidden = false; el("app").hidden = true;
+    el("portal").hidden = false; el("app").hidden = true; document.documentElement.classList.remove("boot");
     sky.setBodies(L.Birth.skyBodies(new Date(), defaultLat, defaultLng));
     sky.view = { ...sky.view, lst: L.Birth.skyBodies(new Date(), defaultLat, defaultLng).gast + defaultLng, lat: defaultLat, bodies: 0, lines: 0, labels: 0, horizon: 0, ecl: 0, dome: 0, dim: 1 };
     sky.drift = 0.35;
@@ -447,21 +487,29 @@ const AMYPortal = (() => {
     if (typeof voiceToggle === "function" && caps.tts && !document.getElementById("portalVoice")) { const vt = voiceToggle(); vt.id = "portalVoice"; vt.style.marginRight = "10px"; const skip = el("portalSkip"); if (skip && skip.parentNode) skip.parentNode.insertBefore(vt, skip); }
     level(1);
     showCard(null);
-    P.question = null; P.facts = []; if (window.AMYCard) window.AMYCard.reset();
+    P.question = null; P.facts = []; P.fast = false; if (window.AMYCard) window.AMYCard.reset();
+    if (!document.getElementById("pSkipRead")) { const sk = document.createElement("button"); sk.id = "pSkipRead"; sk.className = "linkbtn"; sk.hidden = true; sk.textContent = "Skip to my reading"; sk.onclick = skipToReading; const top = el("portalSkip"), head = document.querySelector("#amyDock .amy-head"); if (innerWidth <= 760 && head) { sk.style.marginLeft = "auto"; sk.style.fontSize = "13px"; head.appendChild(sk); } else if (top && top.parentNode) top.parentNode.insertBefore(sk, top); }
+    el("pSkipRead").hidden = true;
     renderPuzzle();
     P.added = [];
     const begin = (cleared) => {
       showCard(null);
-      say((cleared ? "Breathe out slowly. Let the prayer carry what is not yours to carry. " : "") + "Every soul arrives under a sky that will never look exactly that way again. Let me show you yours, and what the old traditions say it means about who you are.", { silent: true });
+      say((cleared ? "Good. Carry only what is yours from here. " : "") + "Every soul arrives under a sky that will never look exactly that way again. Let me show you yours, and what the old traditions say it means about who you are.", { silent: true });
       if (S.p.birthDate) { const d = S.p.birthDate; P.date = d; setTimeout(() => onDate(d), 0); return; }
       askDate();
     };
-    // Before any questions: an invitation to clear the energetic cords while the Ho'oponopono prayer plays.
+    // Before any questions: an invitation to clear the energetic cords with the four Ho'oponopono phrases, over a soft 417 Hz tone.
     if (window.AMYRitual && !AMYRitual.asked()) {
-      AMYRitual.markAsked(); if (AMYRitual.preload) AMYRitual.preload();
+      AMYRitual.markAsked();
       showCard({ html: AMYRitual.cardHTML() });
-      say("Before we begin, would it be okay to gently clear the energetic cords of whatever you might be carrying, and from the people around you? I'll play the Ho'oponopono prayer softly in the background while we go.");
-      ask([button("Yes, let's clear", () => { AMYRitual.play(); begin(true); }, true), button("Not now", () => begin(false))]);
+      say("Before we begin, would it be okay to gently clear the energetic cords of whatever you might be carrying, and from the people around you? It takes one breath and four simple phrases.");
+      const clear = () => {
+        AMYRitual.preload(); AMYRitual.play();
+        showCard({ html: AMYRitual.clearingHTML() }); AMYRitual.lightPhrases(el("amyReveal"));
+        say("Breathe in. As you breathe out, say softly: I'm sorry. Please forgive me. Thank you. I love you. Let go of what is not yours to carry.");
+        ask([]); setTimeout(() => ask([button("I feel lighter", () => begin(true), true)]), 9000);
+      };
+      ask([button("Yes, let's clear", clear, true), button("Not now", () => begin(false))]);
       return;
     }
     begin(false);
@@ -534,6 +582,7 @@ const AMYPortal = (() => {
     S.p.isAdult = age >= 18;
     if (!S.p.isAdult) return minorPath(date);
     S.p.birthDate = date; save();
+    { const sk = document.getElementById("pSkipRead"); if (sk && !P.fast) sk.hidden = false; }
     const r = L.Birth.birthReading({ date, fallbackZone: BROWSER_TZ });
     P.reading = r;
     ask([]);
@@ -670,11 +719,12 @@ const AMYPortal = (() => {
     else items.push({ focus: "Moon", card: { html: triad }, text: await triadText(r, moonTxt, nakTxt), fact: ["Vedic Sun", r.sun.sidereal], next: "Continue" });
     if (r.timeKnown || r.moon.nakshatraRange[0] === r.moon.nakshatraRange[1]) {
       const nk = r.moon.nakshatra;
-      items.push({ focus: "Moon", card: { eyebrow: "Vedic astrology · Your birth star", big: nk, sub: r.timeKnown ? `Pada ${r.moon.pada}` : "Nakshatra of the Moon" }, text: `In Vedic astrology the Moon moves through twenty seven birth stars, the nakshatras. Yours is ${nk}: tradition describes it as ${NAK_TEXT[nk]}.` + (r.moon.nearBoundary ? " Your Moon sat right at a border, so a few minutes either way could tip it. Trust what resonates." : ""), fact: ["Birth star", nk] });
+      items.push({ focus: "Moon", card: { eyebrow: "Vedic astrology · Your birth star", big: nk, sub: (window.AMYMeanings && AMYMeanings.NAK[nk] ? AMYMeanings.NAK[nk][0].replace(/^the /, "The ") : "Nakshatra of the Moon") + (r.timeKnown ? ` · Pada ${r.moon.pada}` : "") }, text: ((window.AMYMeanings && AMYMeanings.birthStar(nk, r.timeKnown ? r.moon.pada : 0)) || { say: `In Vedic astrology the Moon moves through twenty seven birth stars, the nakshatras. Yours is ${nk}: tradition describes it as ${NAK_TEXT[nk]}.` }).say + (r.moon.nearBoundary ? " Your Moon sat right at a border, so a few minutes either way could tip it. Trust what resonates." : ""), fact: ["Birth star", nk] });
     }
     if (window.AMYJourney) { items.push(window.AMYJourney.numbersCard(r)); items.push(await (P.worldP || Promise.resolve(null))); }
     await reveal(items);
     persist(r);
+    { const sk = document.getElementById("pSkipRead"); if (sk) sk.hidden = true; }
     if (window.AMYReading) window.AMYReading.show(r, () => returnToChat(r)); else returnToChat(r);
   }
 
@@ -767,12 +817,26 @@ const AMYPortal = (() => {
     bits.push(`born on a ${r.weekday}`, /moon$/i.test(r.moonPhase.name) ? r.moonPhase.name : `${r.moonPhase.name} Moon`);
     if (!S.lastNotice || Date.now() - S.lastNotice > 3 * 3600 * 1000) { S.messages.push({ id: uid(), role: "notice", kind: "ai" }); S.lastNotice = Date.now(); }
     S.messages.push({ id: uid(), role: "amy", parts: [], text: `**Your birth sky:** ${bits.join(" · ")}.` });
-    S.afterDiscovery = `the birth sky (${bits.join("; ")}).` + (S.freeReading ? ` They have just read their soul portrait, which said: "${S.freeReading.slice(0, 800)}". Ask what part of it felt most true. If they named an intention, help them with it next, and when it fits, invite them to the offering that suits it.` : "");
+    S.afterDiscovery = `the birth sky (${bits.join("; ")}).` + (S.freeReading ? ` They have just read their soul portrait, which said: "${S.freeReading.slice(0, 800)}". Ask which part felt most like them and which did not fit at all, and end that question with the words "or ask me anything, judgement free." If they named an intention, help them with it next, and when it fits, invite them to the offering that suits it.` : "");
     save();
     el("portal").hidden = true; el("app").hidden = false; document.body.classList.remove("in-portal");
     showConversation(); renderThread();
     (P.added || []).forEach((k) => toastStar(k));
+    // From a blueprint card's "Ask AMY about my…": that question goes first.
+    const q = window.__amyAsk; window.__amyAsk = null;
+    if (q && typeof send === "function") { S.afterDiscovery = null; save(); await send(q); return; }
     await reply();
+    offerFollowUps();
+  }
+  // After the reading, one gentle question with an open door, as one-tap answers.
+  function offerFollowUps() {
+    try {
+      if (S.distressed) return;
+      const m = [...S.messages].reverse().find((x) => x.role === "amy"); if (!m || !Array.isArray(m.parts)) return;
+      if (m.parts.some((p) => p.type === "widget")) return;
+      m.parts.push({ type: "widget", kind: "choices", data: { question: "Which piece felt most like you?", options: ["This felt most like me", "This didn't fit", "Ask me anything"], key: "" } });
+      save(); renderThread();
+    } catch (e) { /* ignore */ }
   }
 
   async function minorPath(date) {
