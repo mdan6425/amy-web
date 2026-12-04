@@ -202,13 +202,17 @@
   function lightsCard(r) {
     ensureStyle();
     const moonSign = r.moon.tropical || (r.moon.tropicalRange ? r.moon.tropicalRange[0] : null);
-    const tile = (glyph, label, sign, vedic) => sign ? `<div class="jy-light"><div class="g">${glyph}</div><div class="k">${label}</div><div class="s">${esc(sign)} ${GLYPH[sign] || ""}</div><div class="e">${ELEMENT[sign] || ""}</div><div class="w">${(KEYS[sign] || []).map(esc).join(" · ")}</div>${vedic ? `<div class="v">${esc(vedic)}</div>` : ""}</div>` : `<div class="jy-light"><div class="g">${glyph}</div><div class="k">${label}</div><div class="s">Unknown</div><div class="w">Add your birth time</div></div>`;
+    const M = window.AMYMeanings, TBL = { sun: M && M.SUN, moon: M && M.MOON, rising: M && M.RISING };
+    // Each position gets its own words: Libra as a Moon is not Libra rising.
+    const line = (pos, sign) => (TBL[pos] && TBL[pos][sign] ? TBL[pos][sign][0] : (KEYS[sign] || []).join(" · "));
+    const tile = (glyph, label, sign, vedic, pos) => sign ? `<div class="jy-light"><div class="g">${glyph}</div><div class="k">${label}</div><div class="s">${esc(sign)} ${GLYPH[sign] || ""}</div><div class="e">${ELEMENT[sign] || ""}</div><div class="w">${esc(line(pos, sign))}</div>${vedic ? `<div class="v">${esc(vedic)}</div>` : ""}</div>` : `<div class="jy-light"><div class="g">${glyph}</div><div class="k">${label}</div><div class="s">Unknown</div><div class="w">Add your birth time</div></div>`;
     const html = `<div class="eyebrow">Your three lights · Western astrology, with the Vedic view beneath</div><div class="jy-lights">
-      ${tile("☉", "Sun · who you are", r.sun.tropical, `Vedic: ${r.sun.sidereal}`)}
-      ${tile("☾", "Moon · what you need", moonSign, r.timeKnown ? `Vedic: ${r.moon.rashi} · ${r.moon.nakshatra}` : "")}
-      ${tile("↑", "Rising · how you meet the world", r.rising ? r.rising.sign : null, "")}</div>`;
+      ${tile("☉", "Sun · who you are", r.sun.tropical, `Vedic: ${r.sun.sidereal}`, "sun")}
+      ${tile("☾", "Moon · what you need", moonSign, r.timeKnown ? `Vedic: ${r.moon.rashi} · ${r.moon.nakshatra}` : "", "moon")}
+      ${tile("↑", "Rising · how you meet the world", r.rising ? r.rising.sign : null, "", "rising")}</div>`;
     const els = [ELEMENT[r.sun.tropical], moonSign && ELEMENT[moonSign], r.rising && ELEMENT[r.rising.sign]].filter(Boolean);
     const blend = new Set(els).size === 1 ? `All three share ${els[0]}, so that element runs strong in you.` : `${andList([...new Set(els)])} meet in you, which is why you can feel like more than one person.`;
+    if (M) { const L3 = M.lights(r.sun.tropical, r.timeKnown ? moonSign : null, r.rising ? r.rising.sign : null); return { card: { html }, text: L3.say, fact: ["Sun", r.sun.tropical] }; }
     const text = `Your Sun in ${r.sun.tropical} is ${KEYS[r.sun.tropical][0]} and ${KEYS[r.sun.tropical][1]}.` + (moonSign ? ` Your Moon in ${moonSign} needs ${KEYS[moonSign][0]}.` : "") + (r.rising ? ` ${r.rising.sign} rising is how the world first meets you: ${KEYS[r.rising.sign][0]}.` : "") + ` ${blend}`;
     return { card: { html }, text, fact: ["Sun", r.sun.tropical] };
   }
@@ -222,6 +226,8 @@
       <div class="jy-num"><b>${esc(label(N.lifePath))}</b><span>Life Path</span><i>${esc(lp.title)}</i></div>
       ${bd ? `<div class="jy-num"><b>${esc(label(N.birthday))}</b><span>Birthday</span><i>${esc(bd.title)}</i></div>` : ""}
       ${N.awakeningAges && N.awakeningAges.length ? `<div class="jy-num"><b>${N.awakeningAges[0]}</b><span>Awakening age</span><i>a turning point</i></div>` : ""}</div>`;
+    const mn = window.AMYMeanings && window.AMYMeanings.numbers(N, r.date);
+    if (mn) return { card: { html: html.replace(`<i>${esc(lp.title)}</i>`, `<i>${esc(mn.title.replace(/^the /, "The "))}</i>`) }, text: mn.say, fact: ["Life Path", label(N.lifePath)] };
     const text = `Numerology reads your birth date as a path. Life Path ${label(N.lifePath)} is ${lp.title}: the gift is ${lp.gift}, and the lesson is ${lp.shadow}.` + (bd ? ` Your birthday number, ${label(N.birthday)}, adds ${bd.title.toLowerCase().replace(/^the /, "the ")}.` : "") + (N.awakeningAges && N.awakeningAges.length ? ` It marks ${N.awakeningAges[0]} as an age of awakening.` : "");
     return { card: { html }, text, fact: ["Life Path", label(N.lifePath)] };
   }
