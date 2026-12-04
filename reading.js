@@ -298,10 +298,13 @@
     }).join("");
     const close = () => {
       if (closed) return; closed = true; root.hidden = true; document.body.classList.remove("in-reading");
+      try { if (window.claude && typeof caps !== "undefined" && caps.tts) caps.tts.stop(); } catch (e) { /* ignore */ }
       try { if (typeof S !== "undefined") { if (portrait) S.freeReading = `${portrait.title}. ${portrait.body}`; if (chosen) S.freeReading = (S.freeReading || "") + ` They chose the intention: ${chosen.label}.`; if (typeof save === "function") save(); } } catch (e) { /* ignore */ }
       return Promise.resolve(onTalk && onTalk());
     };
     root.querySelectorAll("[data-a=talk]").forEach((b) => (b.onclick = () => close()));
+    const voiceOut = (t) => { try { if (typeof speak === "function" && typeof S !== "undefined" && S.voiceOn && !closed) speak(t); } catch (e) { /* ignore */ } };
+    try { if (typeof voiceToggle === "function") { const vt = voiceToggle(); vt.style.marginLeft = "auto"; vt.style.marginRight = "10px"; const top = root.querySelector(".rd-top"); top.insertBefore(vt, top.querySelector("[data-a=talk]")); } } catch (e) { /* ignore */ }
     const wireOffers = (scope) => scope.querySelectorAll(".rd-card").forEach((c) => {
       const offer = OFFERS.find((o) => o.id === c.dataset.id), btn = c.querySelector("[data-a=offer]");
       if (!offer || !btn || btn.dataset.wired) return; btn.dataset.wired = "1";
@@ -344,6 +347,7 @@
       let text = "";
       try { text = await streamAMY(msg, (t) => { if (t && chosen === intent) at.innerHTML = paras(t); }); } catch (e) { text = ""; }
       try { const src = text || ""; const days = src.split("\n").map((l) => l.trim()).filter((l) => DAY.test(l)).map((l) => l.match(DAY)[2].replace(/\*\*/g, "")); if (days.length && typeof S !== "undefined") { S.readingPractice = { intent: intent.label, days }; if (typeof save === "function") save(); } } catch (e) { /* ignore */ }
+      if (chosen === intent && text) voiceOut(text.replace(/^\s*\**\s*Day\s*(\d)\s*\**\s*[:.\-\u2013]?/gim, "Day $1. "));
       if (chosen === intent) at.innerHTML = paras(text || `Your ${f.sun} Sun and ${f.lifePath ? "Life Path " + f.lifePath : "your chart"} both speak to this. In numerology and astrology alike, an intention is less a wish than a lesson you choose to practise.\n\n**Your seven days of Light Work**\nDay 1: Say your intention out loud once, slowly, and notice how it feels in your body.\nDay 2: Write one sentence about why it matters to you.\nDay 3: Sit for one quiet minute and breathe in for four, out for six.\nDay 4: Do one small, real thing that moves toward it.\nDay 5: Write down what has felt hard about it, without judging yourself.\nDay 6: Offer a short prayer, or light a candle, for what you are calling in.\nDay 7: Look back over the week and write what you have learned.`);
     }
     root.querySelectorAll(".rd-int").forEach((b) => (b.onclick = () => answer(INTENTIONS.find((x) => x.id === b.dataset.i))));
@@ -360,6 +364,7 @@
     root.querySelector(".rd-title").textContent = portrait.title;
     root.querySelector(".rd-text").innerHTML = paras(portrait.body);
     try { if (typeof S !== "undefined") { S.freeReading = `${portrait.title}. ${portrait.body}`; if (typeof save === "function") save(); } } catch (e) { /* ignore */ }
+    voiceOut(`${portrait.title}. ${portrait.body}`);
   }
 
   window.AMYReading = { show, OFFERS };
