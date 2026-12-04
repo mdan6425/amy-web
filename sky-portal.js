@@ -408,6 +408,7 @@ const AMYPortal = (() => {
     else if (label === "Saturn return") D("saturn_return", value);
     else if (label === "Name") { /* set in onName */ fresh.push("name_number", "soul_urge"); }
     renderPuzzle(fresh);
+    if (window.AMYCard) window.AMYCard.update(P);
   }
   function renderPuzzle(fresh = []) {
     P.added = [...new Set([...(P.added || []), ...fresh])];
@@ -445,7 +446,7 @@ const AMYPortal = (() => {
     el("portalFace").src = portraitURL || "portrait.jpg";
     level(1);
     showCard(null);
-    P.question = null; P.facts = [];
+    P.question = null; P.facts = []; if (window.AMYCard) window.AMYCard.reset();
     renderPuzzle();
     P.added = [];
     say("Every soul arrives under a sky that will never look exactly that way again. Let me show you yours, and what the old traditions say it means about who you are.", { silent: true });
@@ -746,7 +747,7 @@ const AMYPortal = (() => {
   async function returnToChat(r) {
     ask([]); showCard(null); say("Let's go back to our conversation.", { silent: true });
     await sky.animateTo({ dome: 0, horizon: 0, labels: 0, ecl: 0, lines: 0.5, dim: 0.42, bodies: 0.3 }, 1600);
-    sky.drift = 0.12; sky.focus = null; el("skyCaption").hidden = true;
+    sky.drift = 0.12; sky.focus = null; el("skyCaption").hidden = true; if (window.AMYCard) window.AMYCard.hide();
     const bits = [`Western Sun ${r.sun.tropical}`, `Vedic Sun ${r.sun.sidereal} (${r.sun.siderealWestern})`];
     if (r.timeKnown) bits.push(`Moon ${r.moon.rashi}, ${r.moon.nakshatra}`);
     if (r.rising) bits.push(`${r.rising.sign} rising`);
