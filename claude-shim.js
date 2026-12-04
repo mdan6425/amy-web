@@ -157,7 +157,7 @@
             const items = (obj && obj.items) || [];
             const item = items[items.length - 1];
             const r = await fetch("/api/request", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ item, guest }) });
-            if (!r.ok) throw err("request_failed");
+            if (!r.ok) throw err(r.status === 503 ? "not_open" : "request_failed");
           }
           store.set(key, JSON.stringify(obj));
         },
