@@ -169,25 +169,35 @@
   /* ---------- Speech ---------- */
   let tts = null;
   if ("speechSynthesis" in window && "SpeechSynthesisUtterance" in window) {
+    // A calm, warm voice: the natural (neural) voices first, then the gentlest built-in ones.
     const pick = () => {
       const vs = speechSynthesis.getVoices().filter((v) => /^en/i.test(v.lang));
-      const pref = [/samantha/i, /ava/i, /allison/i, /aria/i, /jenny/i, /google uk english female/i, /google us english/i, /female/i, /zira/i];
+      const pref = [/(aria|jenny|ava|emma|michelle|sonia|libby|natasha).*(natural|online)/i, /(natural|neural)/i, /(ava|zoe|samantha|serena|allison|susan|karen|moira|fiona|tessa).*(premium|enhanced)/i,
+        /google uk english female/i, /samantha/i, /\bava\b/i, /serena/i, /karen/i, /moira/i, /tessa/i, /allison/i, /victoria/i, /aria/i, /jenny/i, /google us english/i, /female/i, /zira/i];
       for (const p of pref) { const v = vs.find((x) => p.test(x.name)); if (v) return v; }
       return vs[0] || null;
     };
+    try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices(); } catch (e) { /* ignore */ }
+    // Chrome cuts off long utterances, so speak in sentence-sized pieces.
+    const pieces = (t) => { const out = []; let cur = ""; for (const s of String(t).replace(/\s+/g, " ").match(/[^.!?…]+[.!?…]+["')\]]*\s*|[^.!?…]+$/g) || []) { if ((cur + s).length > 220 && cur) { out.push(cur.trim()); cur = ""; } cur += s; } if (cur.trim()) out.push(cur.trim()); return out; };
+    let gen = 0;
     tts = {
       speak(text, o) {
-        return new Promise((resolve, reject) => {
-          const u = new SpeechSynthesisUtterance(String(text));
-          const v = pick(); if (v) u.voice = v;
-          u.rate = Math.max(0.6, Math.min(1.2, (o && o.rate) || 0.95));
-          u.pitch = 1.05;
+        const my = ++gen, list = pieces(text), v = pick();
+        const one = (part) => new Promise((resolve, reject) => {
+          const u = new SpeechSynthesisUtterance(part);
+          if (v) { u.voice = v; u.lang = v.lang; }
+          u.rate = Math.max(0.6, Math.min(1.2, (o && o.rate) || 0.9));
+          u.pitch = 0.96;
           u.onend = () => resolve();
           u.onerror = (e) => (e.error === "interrupted" || e.error === "canceled" ? resolve() : reject(err("tts")));
           speechSynthesis.speak(u);
         });
+        return (async () => { for (const part of list) { if (my !== gen) return; await one(part); } })();
       },
-      stop() { speechSynthesis.cancel(); },
+      stop() { gen++; speechSynthesis.cancel(); },
+      // Mobile browsers only allow speech after a tap; a silent first utterance inside the tap unlocks it.
+      unlock() { try { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); } catch (e) { /* ignore */ } },
     };
   }
 
