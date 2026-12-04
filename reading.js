@@ -30,11 +30,15 @@
   #reading .rd-eyebrow { font: 400 12px/1 var(--display, serif); letter-spacing: .3em; text-transform: uppercase; color: var(--gold, #d6a85c); }
   #reading h1 { font: 400 clamp(30px, 5vw, 46px)/1.1 var(--display, serif); margin: 12px 0 8px; }
   #reading .rd-sub { color: var(--mist, #cbb9a6); margin: 0 0 26px; }
-  #reading .rd-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 22px; }
-  #reading .rd-tile { border: 1px solid rgba(214,168,92,.35); border-radius: 16px; padding: 14px 16px; background: rgba(30,14,22,.6); }
-  #reading .rd-tile span { display: block; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--mist, #cbb9a6); }
-  #reading .rd-tile b { display: block; font: 400 22px/1.2 var(--display, serif); margin: 6px 0 2px; color: #f6ead6; }
-  #reading .rd-tile i { font-style: normal; font-size: 13px; color: var(--mist, #cbb9a6); }
+  #reading .rd-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 10px; }
+  #reading .rd-tile { --c: #f2c25e; position: relative; border: 1px solid color-mix(in srgb, var(--c) 45%, transparent); border-top: 3px solid var(--c); border-radius: 16px; padding: 14px 16px 15px; background: linear-gradient(180deg, color-mix(in srgb, var(--c) 10%, rgba(18,8,13,.92)), rgba(14,6,10,.94)); }
+  #reading .rd-tile span { display: flex; align-items: center; gap: 7px; font-size: 11.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--c); }
+  #reading .rd-tile span em { font-style: normal; font-size: 16px; letter-spacing: 0; }
+  #reading .rd-tile b { display: block; font: 400 25px/1.15 var(--display, serif); margin: 7px 0 4px; color: #fff4e2; }
+  #reading .rd-tile .me { display: block; text-transform: none; letter-spacing: 0; font-size: 15px; line-height: 1.35; color: #f6ead6; margin-bottom: 6px; }
+  #reading .rd-tile i { font-style: normal; font-size: 12.5px; color: rgba(243,230,207,.6); }
+  #reading .rd-two { font-size: 13px; color: rgba(243,230,207,.66); margin: 0 0 24px; }
+  #reading .rd-two b { color: #e8c27a; font-weight: 400; }
   #reading .rd-amy { display: flex; gap: 16px; align-items: flex-start; border: 1px solid rgba(214,168,92,.5); border-radius: 20px; padding: 20px 22px; background: rgba(34,16,26,.78); margin-bottom: 34px; }
   #reading .rd-amy img { width: 54px; height: 54px; border-radius: 50%; object-fit: cover; flex: none; border: 1px solid var(--gold, #d6a85c); }
   #reading .rd-amy h2 { font: 400 22px/1.2 var(--display, serif); margin: 0 0 8px; color: var(--gold, #d6a85c); }
@@ -70,17 +74,33 @@
   #reading .rd-own input { flex: 1; padding: 11px 14px; border-radius: 99px; border: 1px solid rgba(214,168,92,.35); background: rgba(16,8,13,.7); color: inherit; font: inherit; }
   #reading .rd-own .rd-btn { width: auto; padding: 11px 18px; }
   #reading .rd-blue { margin: 22px 0 6px; }
-  #reading .rd-bprow { display: flex; gap: 12px; overflow-x: auto; padding: 4px 2px 10px; scroll-snap-type: x mandatory; }
-  #reading .rd-bp { flex: 0 0 210px; scroll-snap-align: start; padding: 14px; border-radius: 14px; background: rgba(214,168,92,.07); border: 1px solid rgba(214,168,92,.22); }
-  #reading .rd-bph { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-  #reading .rd-bph b { font-size: 1.15rem; font-weight: 400; color: #f3e6cf; }
-  #reading .rd-bph span, #reading .rd-bps { font-size: .78rem; letter-spacing: .08em; color: #e8c27a; }
-  #reading .rd-bps { margin: 2px 0 10px; }
-  #reading .rd-bpl { font-size: .86rem; line-height: 1.45; margin: 4px 0; opacity: .9; }
-  #reading .rd-bpl i { display: block; font-style: normal; font-size: .68rem; letter-spacing: .16em; text-transform: uppercase; color: #b9a07a; }
-  #reading .rd-bpshift { margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(214,168,92,.2); font-size: .88rem; line-height: 1.4; color: #f3e6cf; }
-  #reading .rd-bpshift span { color: #e8c27a; }
-  #reading .rd-bpnote { font-size: .8rem; opacity: .65; margin: 4px 0 0; }
+  #reading .rd-bphead { display: flex; align-items: center; gap: 10px; }
+  #reading .rd-info { width: 22px; height: 22px; border-radius: 50%; border: 1px solid rgba(214,168,92,.5); background: transparent; color: #e8c27a; font: italic 13px/1 Georgia, serif; cursor: pointer; padding: 0; }
+  #reading .rd-bpnote { font-size: 12.5px; color: rgba(243,230,207,.6); margin: 8px 0 0; }
+  #reading .rd-bpnote[hidden] { display: none; }
+  #reading .rd-bpsub { color: rgba(243,230,207,.72); margin: 8px 0 14px; font-size: 15px; }
+  #reading .rd-bprow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  #reading .rd-bp { --c: #f2c25e; position: relative; padding: 16px 16px 14px; border-radius: 16px; background: linear-gradient(170deg, color-mix(in srgb, var(--c) 14%, rgba(20,9,15,.95)), rgba(13,6,10,.96) 70%); border: 1px solid color-mix(in srgb, var(--c) 50%, transparent); box-shadow: 0 10px 30px rgba(0,0,0,.35); }
+  #reading .rd-bp[hidden] { display: none; }
+  #reading .rd-bph { display: flex; align-items: center; gap: 10px; }
+  #reading .rd-bph .ic { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: 19px; color: #160a10; background: radial-gradient(circle at 40% 35%, #fff6e0, var(--c) 70%); box-shadow: 0 0 16px color-mix(in srgb, var(--c) 55%, transparent); flex: none; }
+  #reading .rd-bph b { font: 400 19px/1.1 var(--display, serif); color: #fff4e2; }
+  #reading .rd-bph small { display: block; font-size: 11.5px; letter-spacing: .08em; color: var(--c); margin-top: 2px; }
+  #reading .rd-bphl { font: 400 19px/1.3 var(--display, serif); color: #fff4e2; margin: 12px 0 10px; }
+  #reading .rd-bpl { font-size: 14.5px; line-height: 1.4; margin: 7px 0 0; color: #f3e6cf; }
+  #reading .rd-bpl i { display: block; font-style: normal; font-size: 10.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--c); margin-bottom: 1px; }
+  #reading .rd-bpmore { margin-top: 10px; background: none; border: 0; padding: 0; color: rgba(243,230,207,.62); font: inherit; font-size: 13px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  #reading .rd-bpx { margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(214,168,92,.18); font-size: 13.5px; line-height: 1.45; color: rgba(243,230,207,.78); }
+  #reading .rd-bpx[hidden] { display: none; }
+  #reading .rd-bpx button { margin-top: 8px; background: none; border: 1px solid var(--c); color: var(--c); border-radius: 99px; padding: 6px 12px; font: inherit; font-size: 13px; cursor: pointer; }
+  #reading .rd-bpall { margin-top: 14px; background: none; border: 1px solid rgba(214,168,92,.5); color: #e8c27a; border-radius: 99px; padding: 8px 16px; font: inherit; font-size: 14px; cursor: pointer; }
+  #reading .rd-dots { display: none; justify-content: center; gap: 7px; margin-top: 10px; }
+  #reading .rd-dots i { width: 7px; height: 7px; border-radius: 50%; background: rgba(214,168,92,.3); }
+  #reading .rd-dots i.on { background: #e8c27a; }
+  #reading .rd-steps { display: flex; gap: 6px; flex-wrap: wrap; font-size: 12.5px; color: rgba(243,230,207,.66); margin: 2px 0 14px; }
+  #reading .rd-steps span { padding: 3px 9px; border-radius: 99px; border: 1px solid rgba(214,168,92,.25); }
+  #reading .rd-tone { margin-top: 12px; background: none; border: 1px solid rgba(214,168,92,.45); color: #e8c27a; border-radius: 99px; padding: 7px 14px; font: inherit; font-size: 14px; cursor: pointer; }
+  #reading .rd-saved { color: #e8d9b8; font-size: 14px; line-height: 1.5; }
   #reading .rd-dhead { margin: 16px 0 6px; color: #e8c27a; }
   #reading .rd-days { list-style: none; padding: 0; margin: 0 0 8px; display: grid; gap: 8px; }
   #reading .rd-days li { padding: 10px 14px; border-radius: 12px; background: rgba(214,168,92,.08); border: 1px solid rgba(214,168,92,.18); line-height: 1.5; }
@@ -91,6 +111,13 @@
   #reading .rd-more { background: none; border: 0; color: var(--mist, #cbb9a6); text-decoration: underline; cursor: pointer; font: inherit; margin-top: 14px; }
   #reading .rd-all[hidden] { display: none; }
   #reading .rd-all { margin-top: 16px; }
+  @media (max-width: 760px) {
+    #reading .rd-bprow { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 12px; margin: 0 -20px; padding: 0 20px 4px; scrollbar-width: none; }
+    #reading .rd-bprow::-webkit-scrollbar { display: none; }
+    #reading .rd-bp, #reading .rd-bp[hidden] { display: block; flex: 0 0 84%; scroll-snap-align: center; }
+    #reading .rd-dots { display: flex; } #reading .rd-bpall { display: none; }
+    #reading .rd-tile b { font-size: 22px; } #reading .rd-tile .me { font-size: 14px; }
+  }
   @media (max-width: 760px) { #reading .rd-tiles { grid-template-columns: repeat(2, 1fr); } #reading .rd-cards, #reading .rd-next { grid-template-columns: 1fr; } #reading .rd-amy { padding: 16px; flex-direction: column; gap: 10px; } #reading .rd-amy img { width: 44px; height: 44px; } #reading .rd-mark span { display: none; } }
   `;
 
@@ -235,39 +262,87 @@
       box.querySelector("button").disabled = true;
       let err = null;
       try { err = typeof submitRequest === "function" ? await submitRequest(offer.kind, fd) : "Booking is not available here yet."; } catch (x) { err = "Your request couldn't be sent just now. Please try again in a moment."; }
+      if (err && /not open|not available/i.test(err)) {
+        // Online booking is not switched on yet: keep their request on this device rather than lose it.
+        try { if (typeof keepRequest === "function") keepRequest({ kind: offer.kind, ...fd }); } catch (x) { /* ignore */ }
+        box.innerHTML = `<p class="rd-saved">Online booking opens very soon. I have kept your request safe on this device, with your details and times, so you will not need to fill it in again.</p>`;
+        return;
+      }
       if (err) { box.querySelector(".err").textContent = err; box.querySelector("button").disabled = false; return; }
       box.innerHTML = `<p class="ok">Thank you. Your request is in, and we'll write to you to confirm a time and payment. Nothing is charged until you confirm.</p>`;
     };
     return box;
   }
 
+  // Each blueprint planet, written about them: its colour and symbol, then at your best, when it is hard, and one small thing to try.
+  const BP = {
+    Sun: { c: "#f2c25e", ic: "☉", role: "your light", best: "You lead by example, and people feel your warmth.", hard: "You may need recognition more than you admit.", tryit: "Do one generous thing today that no one will ever know about." },
+    Moon: { c: "#b9cbe9", ic: "☽", role: "your heart", best: "You read the room and make people feel safe.", hard: "Moods can sweep you along before you notice them.", tryit: "When a feeling hits, name it out loud before you act on it." },
+    Saturn: { c: "#8f93e6", ic: "♄", role: "your life lesson", best: "You are steady and patient, and you finish what you start.", hard: "You can be the harshest critic in your own life.", tryit: "Write down one thing you did well this week, and leave it at that." },
+    Rahu: { c: "#b58be0", ic: "☊", role: "where your soul is growing", best: "You are drawn toward growth others would not dare.", hard: "Chasing the next thing can leave you restless.", tryit: "Before you reach for more, list three things you already have." },
+    Ketu: { c: "#d09ce8", ic: "☋", role: "what you already know by heart", best: "You carry old wisdom that comes to you naturally.", hard: "You may pull away when life asks you to show up.", tryit: "Use one gift you take for granted to help someone this week." },
+  };
+  const SATURN = { Aries: "You are learning patience with your own fire.", Taurus: "You work hard for security and rarely feel you have enough.", Gemini: "You doubt your own voice, then speak with real authority.", Cancer: "You learned early to hold your feelings in.", Leo: "You hold yourself to a very high standard.", Virgo: "You feel you must get everything exactly right.", Libra: "You take your promises, and fairness, very seriously.", Scorpio: "You guard your heart and trust slowly.", Sagittarius: "You question every belief until it is truly yours.", Capricorn: "You carry responsibility as if it were yours alone.", Aquarius: "You often feel like the outsider with something to prove.", Pisces: "You are learning to put boundaries around a big heart." };
+  const RAHU = { Aries: "Your soul is hungry to stand on its own feet.", Taurus: "Your soul is learning to build calm, lasting worth.", Gemini: "Your soul is hungry to learn, speak and connect.", Cancer: "Your soul is learning to let people care for you.", Leo: "Your soul is hungry to be seen and to create.", Virgo: "Your soul is learning the power of small daily devotion.", Libra: "Your soul is learning partnership, not going it alone.", Scorpio: "Your soul is hungry for depth, honesty and change.", Sagittarius: "Your soul is hungry for meaning, faith and adventure.", Capricorn: "Your soul is hungry to build something that lasts.", Aquarius: "Your soul is learning to belong to a wider circle.", Pisces: "Your soul is learning to trust and let go." };
+  const KETU = { Aries: "You already know how to fight for yourself; now soften.", Taurus: "You already know how to hold on; now learn to share.", Gemini: "You already know a lot; now trust what you feel.", Cancer: "You already know how to care for others; now step out.", Leo: "You already know how to shine; now lift others up.", Virgo: "You already know how to fix things; now let some be.", Libra: "You already know how to please; now choose yourself.", Scorpio: "You already know crisis well; now let life be easy.", Sagittarius: "You already have answers; now listen closely.", Capricorn: "You know duty by heart; now let yourself feel.", Aquarius: "You already know how to stand apart; now come closer.", Pisces: "You already know how to dream; now build." };
+  function headline(k, sign) {
+    const M = window.AMYMeanings;
+    if (k === "Sun") return (M && M.SUN[sign] ? M.SUN[sign][0] : "") + ".";
+    if (k === "Moon") return (M && M.MOON[sign] ? M.MOON[sign][0] : "") + ".";
+    return ({ Saturn: SATURN, Rahu: RAHU, Ketu: KETU }[k] || {})[sign] || "";
+  }
   function blueprintHtml(f) {
     const g = f.grahas || {};
-    const cards = BLUEPRINT.filter((k) => g[k]).map((k) => { const K = KARMA[k]; return `<div class="rd-bp"><div class="rd-bph"><b>${esc(k)}</b><span>${esc(K.v)}</span></div><div class="rd-bps">in ${esc(g[k].sign)} · ${esc(g[k].rashi)}</div>
-      <div class="rd-bpl"><i>Light</i>${esc(K.light)}</div><div class="rd-bpl"><i>Shadow</i>${esc(K.shadow)}</div><div class="rd-bpshift">${esc(K.shift[0])} <span>→</span> ${esc(K.shift[1])}</div></div>`; });
+    const keys = BLUEPRINT.filter((k) => g[k]);
+    const cards = keys.map((k, n) => { const K = KARMA[k], B = BP[k]; return `<div class="rd-bp" style="--c:${B.c}" data-k="${k}"${n >= 3 ? " hidden" : ""}>
+      <div class="rd-bph"><span class="ic" aria-hidden="true">${B.ic}&#xFE0E;</span><div><b>${esc(k)} in ${esc(g[k].sign)}</b><small>${esc(B.role)} · ${esc(K.v)} in ${esc(g[k].rashi)}</small></div></div>
+      <div class="rd-bphl">${esc(headline(k, g[k].sign))}</div>
+      <div class="rd-bpl"><i>At your best</i>${esc(B.best)}</div><div class="rd-bpl"><i>When it is hard</i>${esc(B.hard)}</div><div class="rd-bpl"><i>Try this</i>${esc(B.tryit)}</div>
+      <button class="rd-bpmore" type="button">Read a little more</button>
+      <div class="rd-bpx" hidden>In Jyotisha, ${esc(K.v)} brings ${esc(K.light)}. Its familiar shadow is ${esc(K.shadow)}, and the shift it invites is from ${esc(K.shift[0].toLowerCase())} to ${esc(K.shift[1])}.<br><button type="button" data-ask="${esc(`Tell me more about my ${k} in ${g[k].sign}`)}">Ask AMY about my ${esc(k)}</button></div></div>`; });
     if (!cards.length) return "";
-    return `<div class="rd-blue"><div class="rd-eyebrow">Your karmic blueprint · Vedic astrology</div><div class="rd-bprow">${cards.join("")}</div>
-      <p class="rd-bpnote">In Jyotisha each planet carries a gift, a familiar shadow, and an attitude shift it invites. Sidereal signs (Lahiri), mean lunar nodes. For reflection, not prediction.</p></div>`;
+    return `<div class="rd-blue"><div class="rd-bphead"><div class="rd-eyebrow">Your karmic blueprint · Vedic astrology</div><button class="rd-info" type="button" aria-label="How this is worked out" aria-expanded="false">i</button></div>
+      <p class="rd-bpnote" hidden>Vedic astrology (Jyotisha) measures the signs against the stars themselves (the Lahiri sidereal zodiac) and uses the mean lunar nodes for Rahu and Ketu. Offered for reflection, not prediction.</p>
+      <p class="rd-bpsub">What the planets that shape your soul's lessons may say about you.</p>
+      <div class="rd-bprow">${cards.join("")}</div><div class="rd-dots">${keys.map((_, n) => `<i${n ? "" : ' class="on"'}></i>`).join("")}</div>
+      ${keys.length > 3 ? `<button class="rd-bpall" type="button">See all ${keys.length}</button>` : ""}</div>`;
   }
+  function wireBlueprint(root, onAsk) {
+    const blue = root.querySelector(".rd-blue"); if (!blue) return;
+    const info = blue.querySelector(".rd-info"), note = blue.querySelector(".rd-bpnote");
+    info.onclick = () => { note.hidden = !note.hidden; info.setAttribute("aria-expanded", String(!note.hidden)); };
+    blue.querySelectorAll(".rd-bpmore").forEach((b) => (b.onclick = () => { const x = b.nextElementSibling; x.hidden = !x.hidden; b.textContent = x.hidden ? "Read a little more" : "Show less"; }));
+    blue.querySelectorAll("[data-ask]").forEach((b) => (b.onclick = () => onAsk(b.dataset.ask)));
+    const all = blue.querySelector(".rd-bpall");
+    if (all) all.onclick = () => { blue.querySelectorAll(".rd-bp[hidden]").forEach((c) => (c.hidden = false)); all.remove(); };
+    const row = blue.querySelector(".rd-bprow"), dots = [...blue.querySelectorAll(".rd-dots i")];
+    row.addEventListener("scroll", () => { const cs = [...row.children]; const mid = row.scrollLeft + row.clientWidth / 2; let k = 0; cs.forEach((c, n) => { if (Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid) < Math.abs(cs[k].offsetLeft + cs[k].offsetWidth / 2 - mid)) k = n; }); dots.forEach((d, n) => d.classList.toggle("on", n === k)); }, { passive: true });
+  }
+
+  // What happens after they tap, in plain words, so a paid step never feels like a leap.
+  const STEPS = { reading: ["Pick a time", "We confirm by email", "Pay only once confirmed"], pastor: ["Pick a time", "We confirm by email", "Pay only once confirmed"], candle: ["Choose your candle", "We prepare and dress it", "Light it on Day 1"] };
 
   async function show(r, onTalk) {
     if (!document.getElementById("rd-style")) { const st = document.createElement("style"); st.id = "rd-style"; st.textContent = css; document.head.appendChild(st); }
     let root = document.getElementById("reading");
     if (!root) { root = document.createElement("div"); root.id = "reading"; document.body.appendChild(root); }
     const f = facts(r);
+    const M = window.AMYMeanings, wm = f.westernMoon && r.timeKnown ? f.westernMoon : null;
     const tiles = [
-      ["Sun", f.sun, `Vedic: ${f.vedicSun}`],
-      ["Moon", f.westernMoon || f.moon || "Add your birth time", f.moon ? `Vedic: ${f.moon} · ${f.nakshatra}` : f.phaseName],
-      ["Rising", f.rising || "Add your birth time", f.rising ? "how you meet the world" : "for your rising sign"],
-      ["Life Path", f.lifePath || "", f.lpTitle],
+      ["Sun", "☉", "#f2c25e", f.sun, M && M.SUN[f.sun] ? M.SUN[f.sun][0] : "", `Vedic: ${f.vedicSun}`],
+      ["Moon", "☽", "#b9cbe9", wm || f.moon || "Add your birth time", M && wm && M.MOON[wm] ? M.MOON[wm][0] : "", f.moon ? `Vedic: ${f.moon} · ${f.nakshatra}` : f.phaseName],
+      ["Rising", "↑", "#e7a8a0", f.rising || "Add your birth time", M && f.rising && M.RISING[f.rising] ? M.RISING[f.rising][0] : "", f.rising ? "" : "for your rising sign"],
+      ["Life Path", "✦", "#e8c27a", f.lifePath || "", M && r.numbers ? M.lpTile(r.numbers.lifePath) : "", f.lpTitle],
     ];
-    const card = (o, extra) => `<div class="rd-card best" data-id="${o.id}"><span class="tag">${esc(extra && extra.tag || o.tag)}</span><h4>${esc(extra && extra.title || o.title)}</h4><div class="price">${esc(o.price)}</div><div class="len">${esc(o.length)}</div><p>${esc(extra && extra.text || o.text)}</p><button class="rd-btn" data-a="offer">${esc(o.button)}</button><div class="rd-slot"></div></div>`;
+    const twoNote = r.sun.tropical !== r.sun.siderealWestern ? `<p class="rd-two"><b>Why two signs?</b> Western astrology follows the seasons; Vedic astrology follows the stars, which have drifted about 24 degrees since the signs were named. Both are you, seen two ways.</p>` : `<div style="height:14px"></div>`;
+    const card = (o, extra) => `<div class="rd-card best" data-id="${o.id}"><span class="tag">${esc(extra && extra.tag || o.tag)}</span><h4>${esc(extra && extra.title || o.title)}</h4><div class="price">${esc(o.price)}</div><div class="len">${esc(o.length)}</div><p>${esc(extra && extra.text || o.text)}</p>${STEPS[o.id] ? `<div class="rd-steps">${STEPS[o.id].map((t, n) => `<span>${n + 1} · ${esc(t)}</span>`).join("")}</div>` : ""}<button class="rd-btn" data-a="offer">${esc(o.button)}</button><div class="rd-slot"></div></div>`;
     root.innerHTML = `<div class="rd-wrap">
       <div class="rd-top"><div class="rd-mark">AMY<span>ASK ME YOUR…</span></div><button class="rd-link" data-a="talk">Talk with AMY instead</button></div>
       <div class="rd-eyebrow">The universe, speaking you</div>
       <h1 class="rd-title">Listening to your sky…</h1>
       <div class="rd-traits"></div>
-      <div class="rd-tiles">${tiles.map(([a, b, c]) => `<div class="rd-tile"><span>${esc(a)}</span><b>${esc(b)}</b><i>${esc(c)}</i></div>`).join("")}</div>
+      <div class="rd-tiles">${tiles.map(([a, ic, col, b, me, c]) => `<div class="rd-tile" style="--c:${col}"><span><em aria-hidden="true">${ic}&#xFE0E;</em>${esc(a)}</span><b>${esc(b)}</b>${me ? `<span class="me">${esc(me)}</span>` : ""}${c ? `<i>${esc(c)}</i>` : ""}</div>`).join("")}</div>
+      ${twoNote}
       ${blueprintHtml(f)}
       <div class="rd-amy"><img src="portrait.jpg" alt=""><div><h2 class="rd-h">Your soul portrait</h2><div class="rd-text"><p class="rd-wait">AMY is reading how your Sun, Moon, rising and numbers speak to each other.</p></div></div></div>
       <div class="rd-sec rd-intent"><div class="rd-eyebrow">Now you speak to the universe</div><h3>What are you calling into your life right now?</h3>
@@ -285,6 +360,7 @@
     </div>`;
     root.hidden = false; root.scrollTop = 0;
     document.body.classList.add("in-reading");
+    wireBlueprint(root, (q) => { window.__amyAsk = q; close(); });
 
     let closed = false, chosen = null, portrait = null, shaken = false;
     const fmt = (x) => esc(x).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\*\*/g, "");
@@ -347,8 +423,9 @@
       let text = "";
       try { text = await streamAMY(msg, (t) => { if (t && chosen === intent) at.innerHTML = paras(t); }); } catch (e) { text = ""; }
       try { const src = text || ""; const days = src.split("\n").map((l) => l.trim()).filter((l) => DAY.test(l)).map((l) => l.match(DAY)[2].replace(/\*\*/g, "")); if (days.length && typeof S !== "undefined") { S.readingPractice = { intent: intent.label, days }; if (typeof save === "function") save(); } } catch (e) { /* ignore */ }
-      if (chosen === intent && text) voiceOut(text.replace(/^\s*\**\s*Day\s*(\d)\s*\**\s*[:.\-\u2013]?/gim, "Day $1. "));
+      if (chosen === intent && text) voiceOut(text.split(/\n\s*\n/)[0].replace(/\*\*/g, ""));
       if (chosen === intent) at.innerHTML = paras(text || `Your ${f.sun} Sun and ${f.lifePath ? "Life Path " + f.lifePath : "your chart"} both speak to this. In numerology and astrology alike, an intention is less a wish than a lesson you choose to practise.\n\n**Your seven days of Light Work**\nDay 1: Say your intention out loud once, slowly, and notice how it feels in your body.\nDay 2: Write one sentence about why it matters to you.\nDay 3: Sit for one quiet minute and breathe in for four, out for six.\nDay 4: Do one small, real thing that moves toward it.\nDay 5: Write down what has felt hard about it, without judging yourself.\nDay 6: Offer a short prayer, or light a candle, for what you are calling in.\nDay 7: Look back over the week and write what you have learned.`);
+      if (chosen === intent && !care && window.AMYRitual && AMYRitual.integrate && !at.querySelector(".rd-tone")) { const tb = document.createElement("button"); tb.className = "rd-tone"; tb.type = "button"; tb.innerHTML = "&#9835;&#xFE0E; Settle it in with the 528 Hz tone"; tb.title = "In sound-healing traditions, 528 Hz is linked to love and renewal."; tb.onclick = () => { AMYRitual.preload(); AMYRitual.integrate(); tb.remove(); }; at.appendChild(tb); }
     }
     root.querySelectorAll(".rd-int").forEach((b) => (b.onclick = () => answer(INTENTIONS.find((x) => x.id === b.dataset.i))));
     root.querySelector(".rd-own").onsubmit = (e) => { e.preventDefault(); const v = String(new FormData(e.target).get("own") || "").trim(); if (v) answer({ id: "own", area: "purpose", label: v, text: v, offer: "reading" }); };
@@ -364,7 +441,7 @@
     root.querySelector(".rd-title").textContent = portrait.title;
     root.querySelector(".rd-text").innerHTML = paras(portrait.body);
     try { if (typeof S !== "undefined") { S.freeReading = `${portrait.title}. ${portrait.body}`; if (typeof save === "function") save(); } } catch (e) { /* ignore */ }
-    voiceOut(`${portrait.title}. ${portrait.body}`);
+    voiceOut(`${portrait.title}. ${String(portrait.body).split(/\n\s*\n/)[0].replace(/\*\*/g, "")}`);
   }
 
   window.AMYReading = { show, OFFERS };
