@@ -174,7 +174,7 @@ function sessionLoad() {
 }
 let saveTimer = null;
 function save() {
-  try { sessionStorage.setItem("amy_v3", JSON.stringify({ messages: S.messages.slice(-80), p: S.p, birth: S.birth, journal: S.journal.slice(-60), mission: S.mission, thread: S.thread, declined: S.declined, discoveries: S.discoveries, intention: S.intention, light: S.light, consent: S.consent, lastNotice: S.lastNotice, voiceOn: S.voiceOn, distressed: S.distressed, memories: S.memories })); } catch (e) { /* ignore */ }
+  try { sessionStorage.setItem("amy_v3", JSON.stringify({ messages: S.messages.slice(-80), p: S.p, birth: S.birth, journal: S.journal.slice(-60), mission: S.mission, thread: S.thread, declined: S.declined, discoveries: S.discoveries, intention: S.intention, light: S.light, consent: S.consent, lastNotice: S.lastNotice, voiceOn: S.voiceOn, distressed: S.distressed, memories: S.memories, freeReading: S.freeReading, readingPractice: S.readingPractice })); } catch (e) { /* ignore */ }
   clearTimeout(saveTimer);
   saveTimer = setTimeout(saveRemote, 900);
 }
@@ -573,7 +573,7 @@ function messageEl(m) {
   if (m.role === "notice") {
     if (m.kind === "crisis") {
       el.className = "msg"; el.innerHTML = `<div class="crisis" role="alert"><strong>If you're in danger or thinking about ending your life, please reach out now.</strong><br>In the US, call or text <strong>988</strong> (Suicide and Crisis Lifeline). Call <strong>911</strong> if you're in immediate danger. For abuse at home: National Domestic Violence Hotline <strong>1-800-799-7233</strong>, from a safe device. Elsewhere, contact local emergency services.</div>`;
-    } else { el.className = "notice"; el.textContent = "AMY is an AI guide, not a person. Readings are offered for reflection and entertainment."; }
+    } else { el.className = "notice"; el.textContent = "AMY is an AI guide, not a person. Her thoughts are offered for reflection and entertainment. AMY Confidential: what you share is never sold."; }
     return el;
   }
   if (m.role === "user") { el.className = "msg user"; el.innerHTML = `<div class="bubble">${esc(m.text)}</div>`; return el; }
@@ -1001,6 +1001,12 @@ function panelSessions(body) {
 
 /* Me and privacy */
 function panelMe(body) {
+  body.appendChild(el(`<div class="item"><span class="tag">AMY Confidential</span><h4>What you share here stays private</h4><ul class="small" style="margin:8px 0 0;padding-left:18px;line-height:1.6">
+    <li>Your conversation is kept in this browser, not on our servers. It clears when you close the tab, unless you choose to let AMY remember.</li>
+    <li>What you save in Your space stays in this browser, and you can delete it below at any time.</li>
+    <li>We never sell what you share and never use it for advertising.</li>
+    <li>To write AMY's replies, your messages are sent securely to our AI provider, which does not use them to train its models.</li>
+    <li>When you request a session or reading, only the details you type go to our team, to arrange it.</li></ul></div>`));
   const known = [];
   if (S.p.firstName) known.push(["firstName", "Name you go by", S.p.firstName]);
   if (S.p.fullName) known.push(["fullName", "Full name at birth", S.p.fullName]);
@@ -1025,7 +1031,7 @@ function panelMe(body) {
   $("#homeCity", tr).appendChild(cityPicker((cty) => { S.p.homePlace = cty; save(); renderPanel(); }));
   body.appendChild(tr);
   const wipe = el(`<button class="btn">Forget everything</button>`);
-  wipe.onclick = async () => { Object.assign(S, { messages: [], p: {}, discoveries: [], intention: null, light: null, memories: [], distressed: false, lastNotice: 0 }); S.consent = { history: false, memory: false }; await saveConsent(); try { sessionStorage.removeItem("amy_v3"); } catch (e) { /* ignore */ } closePanel(); renderAll(); };
+  wipe.onclick = async () => { Object.assign(S, { messages: [], p: {}, discoveries: [], intention: null, light: null, memories: [], distressed: false, lastNotice: 0, freeReading: null, readingPractice: null, birth: null }); S.consent = { history: false, memory: false }; await saveConsent(); try { sessionStorage.removeItem("amy_v3"); localStorage.removeItem("amy_space_v1"); } catch (e) { /* ignore */ } closePanel(); renderAll(); };
   body.appendChild(wipe);
   body.appendChild(el(`<p class="small muted">AMY is an AI guide, not a therapist, doctor, lawyer or religious authority. Astrology, numerology, tarot and candle readings are symbolic traditions offered for reflection and entertainment, and promise no outcome. Candle safety: never leave a flame unattended.</p>`));
 }
