@@ -384,7 +384,7 @@ const AMYPortal = (() => {
     const line = el("amyLine");
     line.classList.remove("in"); void line.offsetWidth;
     line.textContent = text; line.classList.add("in");
-    if (S.voiceOn && caps.tts && !opts.silent) speak(text);
+    if (S.voiceOn && caps.tts && !opts.mute) speak(text);
   }
   function showCard(c) {
     const box = el("amyReveal");
@@ -444,6 +444,7 @@ const AMYPortal = (() => {
     sky.view = { ...sky.view, lst: L.Birth.skyBodies(new Date(), defaultLat, defaultLng).gast + defaultLng, lat: defaultLat, bodies: 0, lines: 0, labels: 0, horizon: 0, ecl: 0, dome: 0, dim: 1 };
     sky.drift = 0.35;
     el("portalFace").src = portraitURL || "portrait.jpg";
+    if (typeof voiceToggle === "function" && caps.tts && !document.getElementById("portalVoice")) { const vt = voiceToggle(); vt.id = "portalVoice"; vt.style.marginRight = "10px"; const skip = el("portalSkip"); if (skip && skip.parentNode) skip.parentNode.insertBefore(vt, skip); }
     level(1);
     showCard(null);
     P.question = null; P.facts = []; if (window.AMYCard) window.AMYCard.reset();
