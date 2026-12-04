@@ -281,7 +281,7 @@
         </div>
       </div>
       <div class="rd-free"><button class="rd-btn" data-a="talk">Keep talking with AMY, free</button></div>
-      <p class="rd-fine">Readings are offered for reflection and entertainment. AMY is an AI guide; our pastor and readers are real people.</p>
+      <p class="rd-fine"><b>AMY Confidential.</b> What you share here is never sold. AMY is an AI guide, and her thoughts are offered for reflection and entertainment. Our pastor and readers are real people.</p>
     </div>`;
     root.hidden = false; root.scrollTop = 0;
     document.body.classList.add("in-reading");
@@ -343,6 +343,7 @@
       const msg = `[The visitor has just seen their soul portrait${portrait && portrait.title ? ` ("${portrait.title}")` : ""} and now names an intention: "${said}". From these facts only: ${factLine(f)}. Reply in this exact shape. First, two short paragraphs, about 110 words: mirror their intention back with warmth, then show which threads of their chart speak to it (for love look to Venus, the Moon and the 7th house; for work and money the Sun's house, the 10th and 2nd houses, Jupiter, Saturn and the Life Path; for healing the Moon and the birth star; for purpose the Sun, the rising sign, the Life Path and the Soul Urge; for protection Mars and Saturn; for family the Moon and the 4th house). Read it through the Soul Curriculum: what this intention may be teaching them, with its light and its shadow. Attribute each tradition. Then a blank line, the line **Your seven days of Light Work**, and seven lines beginning "Day 1:" to "Day 7:", each one small free practice of one sentence (a breath, a journaling question, a moment of stillness, a short prayer, or a candle if they wish), shaped to this intention and to tonight's ${f.todayMoon || "Moon"}. The seven days must feel complete on their own. No products, no prices, no urgency, no question at the end, no tools.]`;
       let text = "";
       try { text = await streamAMY(msg, (t) => { if (t && chosen === intent) at.innerHTML = paras(t); }); } catch (e) { text = ""; }
+      try { const src = text || ""; const days = src.split("\n").map((l) => l.trim()).filter((l) => DAY.test(l)).map((l) => l.match(DAY)[2].replace(/\*\*/g, "")); if (days.length && typeof S !== "undefined") { S.readingPractice = { intent: intent.label, days }; if (typeof save === "function") save(); } } catch (e) { /* ignore */ }
       if (chosen === intent) at.innerHTML = paras(text || `Your ${f.sun} Sun and ${f.lifePath ? "Life Path " + f.lifePath : "your chart"} both speak to this. In numerology and astrology alike, an intention is less a wish than a lesson you choose to practise.\n\n**Your seven days of Light Work**\nDay 1: Say your intention out loud once, slowly, and notice how it feels in your body.\nDay 2: Write one sentence about why it matters to you.\nDay 3: Sit for one quiet minute and breathe in for four, out for six.\nDay 4: Do one small, real thing that moves toward it.\nDay 5: Write down what has felt hard about it, without judging yourself.\nDay 6: Offer a short prayer, or light a candle, for what you are calling in.\nDay 7: Look back over the week and write what you have learned.`);
     }
     root.querySelectorAll(".rd-int").forEach((b) => (b.onclick = () => answer(INTENTIONS.find((x) => x.id === b.dataset.i))));
