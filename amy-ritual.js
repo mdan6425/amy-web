@@ -11,19 +11,19 @@
   let box = null, player = null, apiP = null;
 
   const css = `
-  #amyRitual { position: fixed; z-index: 60; width: 200px; border-radius: 14px; overflow: hidden; background: rgba(20,10,13,.94); border: 1px solid rgba(214,168,92,.5); box-shadow: 0 12px 36px rgba(0,0,0,.5); color: #f3e6cf; right: 16px; bottom: 16px; }
+  #amyRitual { position: fixed; z-index: 60; width: 212px; box-sizing: border-box; border-radius: 14px; overflow: hidden; background: rgba(20,10,13,.94); border: 1px solid rgba(214,168,92,.5); box-shadow: 0 12px 36px rgba(0,0,0,.5); color: #f3e6cf; right: 16px; bottom: 16px; }
   #amyRitual[hidden] { display: none; }
   #amyRitual .rt-head { display: flex; align-items: center; gap: 6px; padding: 5px 6px 5px 10px; font-size: 11px; letter-spacing: .05em; }
   #amyRitual .rt-head b { font-weight: 400; color: #e8c27a; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #amyRitual .rt-head button { font: inherit; font-size: 13px; line-height: 1; width: 22px; height: 22px; padding: 0; border-radius: 50%; border: 1px solid rgba(214,168,92,.45); background: transparent; color: #e8c27a; cursor: pointer; }
-  #amyRitual .rt-vid { position: relative; width: 200px; height: 200px; background: #000; }
+  #amyRitual .rt-vid { position: relative; width: 210px; height: 210px; background: #000; } /* YouTube needs at least 200 x 200 fully visible to play */
   #amyRitual .rt-vid iframe { width: 100%; height: 100%; border: 0; display: block; }
   #amyRitual .rt-wait { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 14px; font-size: 12px; line-height: 1.5; color: rgba(243,230,207,.85); background: radial-gradient(circle at 50% 45%, rgba(232,194,122,.18), #0b0508 70%); pointer-events: none; transition: opacity .6s ease; }
   #amyRitual .rt-wait.gone { opacity: 0; }
   #amyRitual .rt-foot { padding: 4px 8px 5px; font-size: 9.5px; line-height: 1.35; color: rgba(243,230,207,.5); text-align: center; }
   /* Keep the corner clear: lift what normally sits there while the prayer plays. */
-  body.rt-on .sky-caption { bottom: calc(clamp(16px, 3vw, 32px) + 262px) !important; }
-  body.rt-on .sp-right { bottom: 280px !important; }
+  body.rt-on .sky-caption { bottom: calc(clamp(16px, 3vw, 32px) + 274px) !important; }
+  body.rt-on .sp-right { bottom: 292px !important; }
   @media (max-width: 760px) { #amyRitual { right: 10px; bottom: auto; top: 62px; } }
   .rt-offer { margin-top: 14px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 14px; color: rgba(243,230,207,.75); }
   .rt-offer button { font: inherit; font-size: 13px; padding: 6px 14px; border-radius: 99px; border: 1px solid rgba(214,168,92,.5); background: transparent; color: #e8c27a; cursor: pointer; }
@@ -75,7 +75,8 @@
       host: "https://www.youtube-nocookie.com", videoId: VIDEO, width: "100%", height: "100%",
       playerVars: { autoplay: 1, playsinline: 1, rel: 0, modestbranding: 1 },
       events: {
-        onReady: (e) => { try { e.target.setVolume(volume()); e.target.playVideo(); } catch (x) { /* ignore */ } },
+        onReady: (e) => { try { e.target.setVolume(volume()); e.target.playVideo(); } catch (x) { /* ignore */ }
+          setTimeout(() => { try { if (e.target.getPlayerState() !== 1) { const w = waitEl(); if (w) { w.classList.remove("gone"); w.innerHTML = "Tap &#9654;&#xFE0E; to start the prayer"; w.style.background = "rgba(11,5,8,.55)"; w.style.alignItems = "end"; w.style.paddingBottom = "18px"; } } } catch (x) { /* ignore */ } }, 3500); },
         onStateChange: (e) => { if (e.data === 1) started(); if (e.data === 0) setTimeout(() => { if (box) box.hidden = true; document.body.classList.remove("rt-on"); }, 1500); }, // playing: clear the veil; ended: fold away quietly
         onError: () => fallback(),
       },
