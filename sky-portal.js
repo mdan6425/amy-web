@@ -502,7 +502,7 @@ const AMYPortal = (() => {
   function askDate() {
     const form = document.createElement("form"); form.className = "ask-row";
     const today = new Date().toISOString().slice(0, 10);
-    form.innerHTML = `<label class="ask-label" for="pDate">When were you born?</label><input id="pDate" type="date" min="1900-01-01" max="${today}" required><button class="btn solid">Show me</button><p class="err" hidden></p>`;
+    form.innerHTML = `<label class="ask-label" for="pDate">When were you born?</label><input id="pDate" type="date" min="1900-01-01" max="${today}" required><button class="btn solid">Show me</button>${why("Why I ask: your birth date sets the sky I show you and your Life Path number. It is used only for your reading, never sold or shared for ads.")}<p class="err" hidden></p>`;
     form.onsubmit = (e) => {
       e.preventDefault();
       const v = form.querySelector("input").value;
@@ -570,10 +570,13 @@ const AMYPortal = (() => {
     try { return new Date(L.Birth.birthReading({ date, time, place: { lat: 0, lng: 0, tz: zone } }).instant); } catch (e) { return new Date(date + "T" + time + ":00"); }
   }
 
+  const why = (t) => `<p class="ask-why" style="width:100%;margin:2px 0 0;font-size:12.5px;line-height:1.45;opacity:.72">${t}</p>`;
+
   function askPlace() {
     const wrap = document.createElement("div"); wrap.className = "ask-col";
     wrap.innerHTML = `<div class="ask-label">Where on Earth did you arrive?</div>`;
     wrap.appendChild(cityPicker((c) => onPlace(c)));
+    wrap.insertAdjacentHTML("beforeend", why("Why I ask: your birth city sets your horizon, so I can place the Moon and stars exactly where they stood over you. A city is enough, never an address."));
     say("Now, where on Earth did you arrive? The city you were born in sets your horizon.", { silent: true });
     ask(wrap);
   }
@@ -605,9 +608,13 @@ const AMYPortal = (() => {
 
   function askTime() {
     const form = document.createElement("form"); form.className = "ask-row";
-    form.innerHTML = `<label class="ask-label" for="pTime">What time were you born?</label><input id="pTime" type="time" required><button class="btn solid">Turn the sky</button>`;
-    form.onsubmit = (e) => { e.preventDefault(); const v = form.querySelector("input").value; if (/^\d{2}:\d{2}$/.test(v)) onTime(v); };
-    form.appendChild(button("I don't know", () => onTime(null)));
+    const hasName = !!(S.p && S.p.fullName);
+    form.innerHTML = `<label class="ask-label" for="pTime">What time were you born?</label><input id="pTime" type="time" required><button class="btn solid">Turn the sky</button>` +
+      (hasName ? "" : `<label class="ask-label" for="pFull" style="margin-top:10px">Your name at birth (optional)</label><input id="pFull" autocomplete="name" placeholder="First, middle and last" maxlength="80" style="flex:1;min-width:220px">`) +
+      why(hasName ? "Why I ask: the hour decides your rising sign and exactly where your Moon sat. A guess is fine, and you can skip it." : "Why I ask: the hour decides your rising sign and exactly where your Moon sat. Your birth name, if you share it, gives your Soul Urge number, the heart's quiet desire in numerology. Both are optional.");
+    const keepName = () => { const n = form.querySelector("#pFull"); const v = n ? n.value.trim() : ""; if (v.length > 1) { S.p.fullName = v; S.p.firstName = S.p.firstName || v.split(/\s+/)[0]; save(); } };
+    form.onsubmit = (e) => { e.preventDefault(); const v = form.querySelector("#pTime").value; if (/^\d{2}:\d{2}$/.test(v)) { keepName(); onTime(v); } };
+    form.querySelector(".btn.solid").after(button("I don't know", () => { keepName(); onTime(null); }));
     say("And the time? Even a guess helps. The hour decides your rising sign and exactly where your Moon sat.", { silent: true });
     ask(form);
   }
