@@ -452,7 +452,7 @@ const AMYPortal = (() => {
     P.added = [];
     const begin = (cleared) => {
       showCard(null);
-      say((cleared ? "Breathe out slowly. Let the prayer carry what is not yours to carry. " : "") + "Every soul arrives under a sky that will never look exactly that way again. Let me show you yours, and what the old traditions say it means about who you are.", { silent: true });
+      say((cleared ? "Breathe out slowly. Let the music carry what is not yours to carry. " : "") + "Every soul arrives under a sky that will never look exactly that way again. Let me show you yours, and what the old traditions say it means about who you are.", { silent: true });
       if (S.p.birthDate) { const d = S.p.birthDate; P.date = d; setTimeout(() => onDate(d), 0); return; }
       askDate();
     };
@@ -460,7 +460,7 @@ const AMYPortal = (() => {
     if (window.AMYRitual && !AMYRitual.asked()) {
       AMYRitual.markAsked(); if (AMYRitual.preload) AMYRitual.preload();
       showCard({ html: AMYRitual.cardHTML() });
-      say("Before we begin, would it be okay to gently clear the energetic cords of whatever you might be carrying, and from the people around you? I'll play the Ho'oponopono prayer softly in the background while we go.");
+      say("Before we begin, would it be okay to gently clear the energetic cords of whatever you might be carrying, and from the people around you? I'll play soft Ho'oponopono music in the background while we go.");
       ask([button("Yes, let's clear", () => { AMYRitual.play(); begin(true); }, true), button("Not now", () => begin(false))]);
       return;
     }
