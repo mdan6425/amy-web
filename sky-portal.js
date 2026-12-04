@@ -458,7 +458,7 @@ const AMYPortal = (() => {
     };
     // Before any questions: an invitation to clear the energetic cords while the Ho'oponopono prayer plays.
     if (window.AMYRitual && !AMYRitual.asked()) {
-      AMYRitual.markAsked();
+      AMYRitual.markAsked(); if (AMYRitual.preload) AMYRitual.preload();
       showCard({ html: AMYRitual.cardHTML() });
       say("Before we begin, would it be okay to gently clear the energetic cords of whatever you might be carrying, and from the people around you? I'll play the Ho'oponopono prayer softly in the background while we go.");
       ask([button("Yes, let's clear", () => { AMYRitual.play(); begin(true); }, true), button("Not now", () => begin(false))]);
