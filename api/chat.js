@@ -9,7 +9,7 @@ const MODELS = {
   quick: process.env.AMY_MODEL_QUICK || "claude-haiku-5-5",
   default: process.env.AMY_MODEL || "claude-sonnet-5-5",
 };
-const LIMITS = { bodyBytes: 250_000, messages: 40, context: 14_000, prompt: 16_000, tools: 30, chatTokens: 1500, jsonTokens: 1200 };
+const LIMITS = { bodyBytes: 250_000, messages: 40, context: 14_000, prompt: 16_000, tools: 30, chatTokens: 4000, jsonTokens: 1200 };
 
 // Light per-instance rate limit (each edge instance keeps its own window).
 const hits = new Map();
