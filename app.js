@@ -164,7 +164,7 @@ SAFETY (overrides everything)
 /* ---------------- State ---------------- */
 const S = {
   messages: [], p: {}, birth: null, journal: [], mission: null, thread: null, declined: [], afterDiscovery: null, discoveries: [], intention: null, light: null, memories: [],
-  consent: { history: false, memory: false }, lastNotice: 0, voiceOn: false, distressed: false, busy: false,
+  consent: { history: false, memory: false }, lastNotice: 0, voiceOn: true, distressed: false, busy: false,
 };
 const caps = { sample: null, db: null, user: null, tts: null, dict: null, id: null };
 let abortCtl = null;
@@ -529,10 +529,21 @@ function answerWidget(msgId, idx, label, apply) {
   send(label);
 }
 function speak(text) {
-  if (!caps.tts) return;
-  const plain = String(text).replace(/\*\*|\*/g, "").replace(/\[[^\]]*\]/g, "").slice(0, 1900);
-  caps.tts.speak(plain, { voice: "airy", rate: 0.95 }).catch(() => {});
+  if (!caps.tts || !S.voiceOn) return;
+  const plain = String(text).replace(/\*\*|\*/g, "").replace(/\[[^\]]*\]/g, "").replace(/\s*·\s*/g, ", ").slice(0, 2400);
+  try { caps.tts.stop(); } catch (e) { /* ignore */ }
+  caps.tts.speak(plain, { voice: "airy", rate: 0.9 }).catch(() => {});
 }
+// One voice switch for every screen: the header, the birth sky and the reading all show it.
+const VOICE_ON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>';
+const VOICE_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9l5 6M21 9l-5 6"/></svg>';
+function voiceToggle(cls) {
+  const b = document.createElement("button"); b.type = "button"; b.className = "voice-pill " + (cls || "");
+  const paint = () => { b.innerHTML = `${S.voiceOn ? VOICE_ON : VOICE_OFF}<span>${S.voiceOn ? "Voice on" : "Voice off"}</span>`; b.setAttribute("aria-pressed", String(!!S.voiceOn)); b.setAttribute("aria-label", S.voiceOn ? "AMY's voice is on. Tap to turn it off." : "AMY's voice is off. Tap to hear her."); };
+  b.onclick = () => setVoice(!S.voiceOn); paint(); window.addEventListener("amy-voice", paint); return b;
+}
+(function voiceStyle() { const st = document.createElement("style"); st.textContent = `.voice-pill { display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: 12.5px; letter-spacing: .04em; padding: 6px 12px; border-radius: 99px; border: 1px solid rgba(214,168,92,.5); background: rgba(20,10,13,.55); color: #e8c27a; cursor: pointer; white-space: nowrap; } .voice-pill svg { width: 16px; height: 16px; } .voice-pill[aria-pressed="false"] { color: rgba(243,230,207,.6); border-color: rgba(214,168,92,.25); } @media (max-width: 760px) { .voice-pill span { display: none; } .voice-pill { padding: 6px 8px; } }`; document.head.appendChild(st); })();
+document.addEventListener("pointerdown", function unlockVoice() { document.removeEventListener("pointerdown", unlockVoice, true); try { if (caps.tts && caps.tts.unlock) caps.tts.unlock(); } catch (e) { /* ignore */ } }, true);
 
 /* ---------------- Rendering: thread ---------------- */
 function md(s) {
@@ -1043,7 +1054,12 @@ async function loadPortrait() {
   $("#portraitImg").src = portraitURL; $$(".msg.amy .face img").forEach((i) => (i.src = portraitURL));
 }
 function setBusy(b) { $$(".send").forEach((x) => (x.disabled = b)); $$(".chip[data-starter]").forEach((x) => (x.disabled = b)); }
-function setVoice(on) { S.voiceOn = !!on; $("#voiceBtn").setAttribute("aria-pressed", String(S.voiceOn)); save(); if (!on && caps.tts) try { caps.tts.stop(); } catch (e) { /* ignore */ } }
+function setVoice(on) {
+  S.voiceOn = !!on; const vb = $("#voiceBtn");
+  if (vb) { vb.setAttribute("aria-pressed", String(S.voiceOn)); vb.innerHTML = S.voiceOn ? VOICE_ON : VOICE_OFF; vb.setAttribute("aria-label", S.voiceOn ? "AMY's voice is on. Tap to turn it off." : "AMY's voice is off. Tap to hear her."); vb.title = S.voiceOn ? "Turn AMY's voice off" : "Hear AMY speak"; }
+  save(); if (!on && caps.tts) try { caps.tts.stop(); } catch (e) { /* ignore */ }
+  try { window.dispatchEvent(new Event("amy-voice")); } catch (e) { /* ignore */ }
+}
 function autosize(t) { t.style.height = "auto"; t.style.height = Math.min(180, t.scrollHeight) + "px"; }
 function bindComposer(form) {
   const ta = $("textarea", form);
