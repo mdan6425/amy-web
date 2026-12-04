@@ -11,20 +11,22 @@
   let box = null, player = null, apiP = null;
 
   const css = `
-  #amyRitual { position: fixed; z-index: 60; width: 356px; border-radius: 16px; overflow: hidden; background: rgba(20,10,13,.94); border: 1px solid rgba(214,168,92,.55); box-shadow: 0 18px 50px rgba(0,0,0,.5); color: #f3e6cf; right: 20px; bottom: 20px; }
-  body.in-portal #amyRitual { right: auto; left: 50%; transform: translateX(-50%); bottom: 16px; }
+  #amyRitual { position: fixed; z-index: 60; width: 200px; border-radius: 14px; overflow: hidden; background: rgba(20,10,13,.94); border: 1px solid rgba(214,168,92,.5); box-shadow: 0 12px 36px rgba(0,0,0,.5); color: #f3e6cf; right: 16px; bottom: 16px; }
   #amyRitual[hidden] { display: none; }
-  #amyRitual .rt-head { display: flex; align-items: center; gap: 8px; padding: 8px 10px 8px 14px; font-size: 12px; letter-spacing: .06em; }
-  #amyRitual .rt-head b { font-weight: 400; color: #e8c27a; flex: 1; }
-  #amyRitual .rt-head button { font: inherit; font-size: 12px; padding: 3px 10px; border-radius: 99px; border: 1px solid rgba(214,168,92,.45); background: transparent; color: #e8c27a; cursor: pointer; }
-  #amyRitual .rt-vid { width: 356px; height: 200px; background: #000; }
+  #amyRitual .rt-head { display: flex; align-items: center; gap: 6px; padding: 5px 6px 5px 10px; font-size: 11px; letter-spacing: .05em; }
+  #amyRitual .rt-head b { font-weight: 400; color: #e8c27a; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #amyRitual .rt-head button { font: inherit; font-size: 13px; line-height: 1; width: 22px; height: 22px; padding: 0; border-radius: 50%; border: 1px solid rgba(214,168,92,.45); background: transparent; color: #e8c27a; cursor: pointer; }
+  #amyRitual .rt-vid { position: relative; width: 200px; height: 200px; background: #000; }
   #amyRitual .rt-vid iframe { width: 100%; height: 100%; border: 0; display: block; }
-  #amyRitual .rt-foot { padding: 7px 14px 9px; font-size: 12px; line-height: 1.45; color: rgba(243,230,207,.75); text-align: center; letter-spacing: .03em; }
-  #amyRitual .rt-foot i { font-style: normal; color: rgba(243,230,207,.45); font-size: 10.5px; display: block; margin-top: 2px; }
-  @media (max-width: 760px) {
-    #amyRitual, body.in-portal #amyRitual { left: 50%; right: auto; transform: translateX(-50%); top: 58px; bottom: auto; width: min(356px, calc(100vw - 20px)); }
-    #amyRitual .rt-vid { width: 100%; height: 200px; }
-  }
+  #amyRitual .rt-wait { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 14px; font-size: 12px; line-height: 1.5; color: rgba(243,230,207,.85); background: radial-gradient(circle at 50% 45%, rgba(232,194,122,.18), #0b0508 70%); pointer-events: none; transition: opacity .6s ease; }
+  #amyRitual .rt-wait.gone { opacity: 0; }
+  #amyRitual .rt-foot { padding: 4px 8px 5px; font-size: 9.5px; line-height: 1.35; color: rgba(243,230,207,.5); text-align: center; }
+  /* Keep the corner clear: lift what normally sits there while the prayer plays. */
+  body.rt-on .sky-caption { bottom: calc(clamp(16px, 3vw, 32px) + 262px) !important; }
+  body.rt-on .sp-right { bottom: 280px !important; }
+  @media (max-width: 760px) { #amyRitual { right: 10px; bottom: auto; top: 62px; } }
+  .rt-offer { margin-top: 14px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 14px; color: rgba(243,230,207,.75); }
+  .rt-offer button { font: inherit; font-size: 13px; padding: 6px 14px; border-radius: 99px; border: 1px solid rgba(214,168,92,.5); background: transparent; color: #e8c27a; cursor: pointer; }
   .rt-card .rt-phr { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 10px; }
   .rt-card .rt-phr span { padding: 7px 8px; border-radius: 10px; border: 1px solid rgba(214,168,92,.25); background: rgba(214,168,92,.07); text-align: center; font-size: 14px; }
   `;
@@ -32,9 +34,9 @@
   function mount() {
     if (box) return;
     box = document.createElement("div"); box.id = "amyRitual"; box.hidden = true; box.setAttribute("role", "region"); box.setAttribute("aria-label", "Ho'oponopono prayer");
-    box.innerHTML = `<div class="rt-head"><b>&#9835;&#xFE0E; Ho'oponopono prayer</b><button type="button" data-a="close" aria-label="Stop the prayer and close">Close</button></div>
-      <div class="rt-vid"><div id="amyRitualPlayer"></div></div>
-      <div class="rt-foot">I'm sorry · Please forgive me · Thank you · I love you<i>A Hawaiian practice of reconciliation and forgiveness. Song by Wakes, from YouTube.</i></div>`;
+    box.innerHTML = `<div class="rt-head"><b title="I'm sorry · Please forgive me · Thank you · I love you">&#9835;&#xFE0E; Ho'oponopono</b><button type="button" data-a="close" aria-label="Stop the prayer and close" title="Stop and close">&#10005;&#xFE0E;</button></div>
+      <div class="rt-vid"><div id="amyRitualPlayer"></div><div class="rt-wait">&#9835;&#xFE0E; The prayer is starting…</div></div>
+      <div class="rt-foot">Hawaiian prayer of forgiveness · Song by Wakes</div>`;
     box.querySelector("[data-a=close]").onclick = stop;
     document.body.appendChild(box);
     window.addEventListener("amy-voice", () => { try { if (player && player.setVolume) player.setVolume(volume()); } catch (e) { /* ignore */ } });
@@ -59,22 +61,28 @@
     v.innerHTML = `<div style="height:100%;display:grid;place-items:center;text-align:center;padding:16px;font-size:13px;line-height:1.5">The prayer could not play here.<br><a href="https://www.youtube.com/watch?v=${VIDEO}" target="_blank" rel="noopener" style="color:#e8c27a">Open it on YouTube</a></div>`;
   }
 
+  const waitEl = () => box && box.querySelector(".rt-wait");
+  const started = () => { const w = waitEl(); if (w) w.classList.add("gone"); };
+  // Load YouTube's player while AMY is still asking, so "yes" starts the prayer quickly.
+  function preload() { loadAPI().catch(() => {}); }
+
   async function play() {
-    mount(); box.hidden = false;
+    mount(); box.hidden = false; document.body.classList.add("rt-on");
     try { await loadAPI(); } catch (e) { fallback(); return; }
     if (player && player.playVideo) { try { player.seekTo(0); player.playVideo(); } catch (e) { /* ignore */ } return; }
+    setTimeout(() => { const w = waitEl(); if (w && !w.classList.contains("gone")) w.innerHTML = "Tap the video to start the prayer."; w && (w.style.pointerEvents = "none"); }, 9000);
     player = new YT.Player("amyRitualPlayer", {
       host: "https://www.youtube-nocookie.com", videoId: VIDEO, width: "100%", height: "100%",
       playerVars: { autoplay: 1, playsinline: 1, rel: 0, modestbranding: 1 },
       events: {
         onReady: (e) => { try { e.target.setVolume(volume()); e.target.playVideo(); } catch (x) { /* ignore */ } },
-        onStateChange: (e) => { if (e.data === 0) setTimeout(() => { if (box) box.hidden = true; }, 1500); }, // ended: fold away quietly
+        onStateChange: (e) => { if (e.data === 1) started(); if (e.data === 0) setTimeout(() => { if (box) box.hidden = true; document.body.classList.remove("rt-on"); }, 1500); }, // playing: clear the veil; ended: fold away quietly
         onError: () => fallback(),
       },
     });
   }
 
-  function stop() { try { if (player && player.stopVideo) player.stopVideo(); } catch (e) { /* ignore */ } if (box) box.hidden = true; }
+  function stop() { try { if (player && player.stopVideo) player.stopVideo(); } catch (e) { /* ignore */ } if (box) box.hidden = true; document.body.classList.remove("rt-on"); }
 
   function asked() { try { return sessionStorage.getItem(KEY) === "1"; } catch (e) { return false; } }
   function markAsked() { try { sessionStorage.setItem(KEY, "1"); } catch (e) { /* ignore */ } }
@@ -87,5 +95,28 @@
   }
 
   (function styleNow() { if (!document.getElementById("amy-ritual-style")) { const st = document.createElement("style"); st.id = "amy-ritual-style"; st.textContent = css; document.head.appendChild(st); } })();
-  window.AMYRitual = { play, stop, asked, markAsked, cardHTML };
+  // For visitors who go straight to the conversation: the same invitation on the welcome screen,
+  // and the prayer is always one tap away in the menu.
+  function offerInChat() {
+    try {
+      const menu = document.getElementById("menu");
+      if (menu && !document.getElementById("menuRitual")) {
+        const b = document.createElement("button"); b.id = "menuRitual"; b.textContent = "Ho'oponopono prayer";
+        b.onclick = () => { menu.classList.remove("open"); play(); };
+        const hr = menu.querySelector("hr"); menu.insertBefore(b, hr || null);
+      }
+      const lead = document.querySelector("#welcome .lead");
+      if (lead && !asked() && !document.getElementById("rtOffer")) {
+        const o = document.createElement("div"); o.id = "rtOffer"; o.className = "rt-offer";
+        o.innerHTML = `<span>Before we begin, would you like to clear the energetic cords of what you are carrying?</span><button type="button" data-a="yes">Yes, play the Ho'oponopono prayer</button><button type="button" data-a="no">Not now</button>`;
+        o.querySelector("[data-a=yes]").onclick = () => { markAsked(); o.remove(); play(); };
+        o.querySelector("[data-a=no]").onclick = () => { markAsked(); o.remove(); };
+        o.addEventListener("pointerenter", preload, { once: true });
+        lead.insertAdjacentElement("afterend", o);
+      }
+    } catch (e) { /* never block the conversation */ }
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", offerInChat); else offerInChat();
+
+  window.AMYRitual = { play, stop, asked, markAsked, cardHTML, preload };
 })();
