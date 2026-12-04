@@ -1018,7 +1018,7 @@ function panelMe(body) {
     <li>We never sell what you share and never use it for advertising.</li>
     <li>To write AMY's replies, your messages are sent securely to our AI provider, which does not use them to train its models.</li>
     <li>When you request a session or reading, only the details you type go to our team, to arrange it.</li>
-    <li>The Ho'oponopono prayer plays from YouTube, and only if you choose to play it.</li></ul></div>`));
+    <li>The Ho'oponopono music is made right in your browser. Nothing is sent anywhere to play it.</li></ul></div>`));
   const known = [];
   if (S.p.firstName) known.push(["firstName", "Name you go by", S.p.firstName]);
   if (S.p.fullName) known.push(["fullName", "Full name at birth", S.p.fullName]);
