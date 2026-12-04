@@ -265,7 +265,7 @@ function promptMessages() {
   const wantsNumbers = lastUser && /\b(today|tonight|numbers?|check.?in|personal (year|month|day)|this (week|month|year)|morning)\b/i.test(lastUser.text || "");
   const extra = [L.todayBlock(wantsNumbers ? sk : { ...sk, birthDate: null }), L.contextBlock(sk)];
   extra.push(threadBlock());
-  if (S.afterDiscovery) extra.push(`JUST SHOWN: ${S.afterDiscovery} Ask, in one or two sentences, which piece fits them or does not, then return to what they came to talk about${S.thread && S.thread.subject ? " (" + S.thread.subject + ")" : ""}. Do not reveal anything new now.`);
+  if (S.afterDiscovery) extra.push(`JUST SHOWN: ${S.afterDiscovery} Ask, in one or two sentences, which piece felt most like them and which did not fit at all, ending with "or ask me anything, judgement free.", then return to what they came to talk about${S.thread && S.thread.subject ? " (" + S.thread.subject + ")" : ""}. Do not reveal anything new now.`);
   if (S.distressed) extra.push(L.SAFETY_INSTRUCTIONS.self_harm);
   if (S.p.isAdult === false) extra.push(L.SAFETY_INSTRUCTIONS.minor);
   const head = { role: "user", content: AMY_SYSTEM + "\n\n" + extra.join("\n\n") + "\n\nThe conversation follows. Reply as AMY to the last message." };
@@ -692,35 +692,74 @@ async function cities() {
   return CITIES;
 }
 function cityPicker(onPick) {
-  const box = document.createElement("div");
-  box.style.cssText = "display:grid;gap:6px;width:100%";
+  // The field never changes size: matching places float in a small list just under it.
+  if (!document.getElementById("cp-style")) {
+    const st = document.createElement("style"); st.id = "cp-style";
+    st.textContent = `.cp { position: relative; width: 100%; }
+      .cp input { width: 100%; }
+      .cp-list { position: fixed; z-index: 90; max-height: 232px; overflow-y: auto; padding: 5px; border-radius: 12px; background: rgba(24,12,16,.98); border: 1px solid rgba(214,168,92,.45); box-shadow: 0 16px 40px rgba(0,0,0,.55); scrollbar-width: thin; scrollbar-color: rgba(214,168,92,.4) transparent; }
+      .cp-list[hidden] { display: none; }
+      .cp-opt { display: block; width: 100%; text-align: left; padding: 8px 10px; border: 0; border-radius: 8px; background: transparent; color: #f3e6cf; font-size: 15px; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .cp-opt small { color: rgba(243,230,207,.55); font-size: 13px; }
+      .cp-opt:hover, .cp-opt.on { background: rgba(214,168,92,.16); }
+      .cp-note { margin: 4px 10px 3px; font-size: 11px; color: rgba(243,230,207,.45); }
+      .cp-empty { margin: 8px 10px; font-size: 13px; color: rgba(243,230,207,.65); }`;
+    document.head.appendChild(st);
+  }
+  const box = document.createElement("div"); box.className = "cp";
   const id = "c-" + uid();
-  box.innerHTML = `<label class="sr" for="${id}">City or town</label><input id="${id}" placeholder="Type your city or town, then choose it" autocomplete="off"><div class="list" style="gap:4px"></div>`;
-  const input = $("input", box), out = $(".list", box);
-  let seq = 0, timer = null;
-  const chip = (text, place) => { const b = document.createElement("button"); b.className = "chip"; b.style.textAlign = "left"; b.textContent = text; b.onclick = (e) => { e.preventDefault(); onPick(place); }; return b; };
-  const showLocal = (hits) => { out.innerHTML = ""; for (const c of hits) out.appendChild(chip(`${c[0]}, ${c[1]}`, { name: c[0], country: c[1], lat: c[2], lng: c[3], tz: c[4] })); };
+  box.innerHTML = `<label class="sr" for="${id}">City or town</label><input id="${id}" placeholder="Type your city or town, then choose it" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="${id}-l" aria-autocomplete="list"><div class="cp-list" id="${id}-l" role="listbox" hidden></div>`;
+  const input = $("input", box), out = $(".cp-list", box);
+  // The list lives on the page itself so no panel can clip it; it floats under the field, or above it near the bottom of the screen.
+  document.body.appendChild(out);
+  let seq = 0, timer = null, opts = [], active = -1;
+  const place = () => {
+    if (!input.isConnected) { out.remove(); return; }
+    const r = input.getBoundingClientRect(), below = innerHeight - r.bottom, up = below < 220 && r.top > below;
+    Object.assign(out.style, { left: r.left + "px", width: r.width + "px", top: up ? "auto" : r.bottom + 6 + "px", bottom: up ? innerHeight - r.top + 6 + "px" : "auto", maxHeight: Math.max(120, Math.min(232, (up ? r.top : below) - 14)) + "px" });
+  };
+  addEventListener("resize", () => { if (!out.hidden) place(); });
+  document.addEventListener("scroll", () => { if (!out.hidden) place(); }, true);
+  const open = (on) => { if (on) place(); out.hidden = !on; input.setAttribute("aria-expanded", String(on)); };
+  const choose = (pl) => { open(false); input.value = pl.name + (pl.country && !String(pl.name).includes(",") ? ", " + pl.country : ""); onPick(pl); if (!input.isConnected) out.remove(); else setTimeout(() => { if (!input.isConnected) out.remove(); }, 500); };
+  const paint = (items, note) => {
+    out.innerHTML = ""; opts = items; active = -1;
+    items.forEach(([main, sub, pl], k) => {
+      const b = document.createElement("button"); b.type = "button"; b.className = "cp-opt"; b.setAttribute("role", "option"); b.id = `${id}-o${k}`;
+      b.innerHTML = `${esc(main)}${sub ? ` <small>${esc(sub)}</small>` : ""}`;
+      b.onmousedown = (e) => e.preventDefault(); b.onclick = () => choose(pl); out.appendChild(b);
+    });
+    if (note) out.insertAdjacentHTML("beforeend", note);
+    open(!!(items.length || note));
+  };
+  const mark = (k) => { const bs = $$(".cp-opt", out); bs.forEach((b, n) => b.classList.toggle("on", n === k)); active = k; if (bs[k]) { bs[k].scrollIntoView({ block: "nearest" }); input.setAttribute("aria-activedescendant", bs[k].id); } };
+  input.addEventListener("keydown", (e) => {
+    if (out.hidden || !opts.length) return;
+    if (e.key === "ArrowDown") { e.preventDefault(); mark(Math.min(opts.length - 1, active + 1)); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); mark(Math.max(0, active - 1)); }
+    else if (e.key === "Enter") { e.preventDefault(); choose(opts[Math.max(0, active)][2]); }
+    else if (e.key === "Escape") open(false);
+  });
+  input.addEventListener("blur", () => setTimeout(() => open(false), 150));
+  input.addEventListener("focus", () => { if (opts.length) open(true); });
   input.addEventListener("input", async () => {
     const raw = input.value.trim(), q = raw.split(",")[0].trim().toLowerCase(), my = ++seq;
     clearTimeout(timer);
-    if (q.length < 2) { out.innerHTML = ""; return; }
+    if (q.length < 2) { paint([]); return; }
     const all = await cities();
     if (my !== seq) return;
-    const local = all.filter((c) => c[0].toLowerCase().startsWith(q)).slice(0, 6);
-    showLocal(local);
+    const local = all.filter((c) => c[0].toLowerCase().startsWith(q)).slice(0, 6).map((c) => [c[0], c[1], { name: c[0], country: c[1], lat: c[2], lng: c[3], tz: c[4] }]);
+    paint(local);
     // Any town in the world, not only big cities: ask our server, which looks it up and adds its time zone.
     timer = setTimeout(async () => {
       let places = [];
       try { const r = await fetch("/api/geo?q=" + encodeURIComponent(raw)); if (r.ok) places = (await r.json()).places || []; } catch (e) { places = []; }
       if (my !== seq) return;
-      if (!places.length) { if (!local.length) out.innerHTML = `<p class="small muted">No match yet. Try adding the state or country, like "Media, PA".</p>`; return; }
-      out.innerHTML = "";
-      for (const p of places) {
-        const where = [p.region && p.region !== p.name ? p.region : "", p.country].filter(Boolean).join(", ");
-        const name = p.region && p.region !== p.name ? `${p.name}, ${p.region}` : p.name;
-        out.appendChild(chip(`${p.name}${where ? ", " + where : ""}`, { name, country: p.country, lat: p.lat, lng: p.lng, tz: p.tz }));
-      }
-      out.insertAdjacentHTML("beforeend", `<p class="small muted" style="margin:2px 0 0;font-size:11px">Places from OpenStreetMap contributors</p>`);
+      if (!places.length) { if (!local.length) paint([], `<p class="cp-empty">No match yet. Try adding the state or country, like "Media, PA".</p>`); return; }
+      paint(places.map((p) => {
+        const reg = p.region && p.region !== p.name ? p.region : "";
+        return [p.name, [reg, p.country].filter(Boolean).join(", "), { name: reg ? `${p.name}, ${reg}` : p.name, country: p.country, lat: p.lat, lng: p.lng, tz: p.tz }];
+      }), `<p class="cp-note">Places from OpenStreetMap contributors</p>`);
     }, 280);
   });
   return box;
@@ -984,11 +1023,13 @@ async function submitRequest(kind, data) {
     items.push({ kind, ...data, at: new Date().toISOString() });
     await ref.set({ items });
     return "";
-  } catch (e) { return "Your request couldn't be sent just now. Please try again in a moment."; }
+  } catch (e) { return e && e.code === "not_open" ? "Requests are not open yet. Please try again soon." : "Your request couldn't be sent just now. Please try again in a moment."; }
 }
+// Until online booking is switched on, a request is kept in this browser so nothing they typed is lost.
+function keepRequest(item) { try { const a = JSON.parse(localStorage.getItem("amy_requests") || "[]"); a.push({ ...item, at: new Date().toISOString() }); localStorage.setItem("amy_requests", JSON.stringify(a.slice(-10))); } catch (e) { /* ignore */ } }
 function requestForm(kind, label, extra) {
   const f = el(`<form class="list"><div class="field"><label>Your name (optional)<input name="name" autocomplete="name" style="display:block;width:100%;margin-top:6px"></label></div><div class="field"><label>Email or phone, so we can reply<input name="contact" autocomplete="email" style="display:block;width:100%;margin-top:6px"></label></div>${extra || ""}<p class="small err" role="alert" style="color:var(--danger)"></p><button class="btn solid">${esc(label)}</button></form>`);
-  f.onsubmit = async (e) => { e.preventDefault(); const fd = Object.fromEntries(new FormData(f)); if (!String(fd.contact || "").trim()) { $(".err", f).textContent = "Add an email or phone number so someone can reply."; return; } $("button", f).disabled = true; const err = await submitRequest(kind, fd); if (err) { $(".err", f).textContent = err; $("button", f).disabled = false; } else f.replaceWith(el(`<p class="item">Thank you. Your request has been received. Someone will contact you to confirm details before anything is prepared or charged.</p>`)); };
+  f.onsubmit = async (e) => { e.preventDefault(); const fd = Object.fromEntries(new FormData(f)); if (!String(fd.contact || "").trim()) { $(".err", f).textContent = "Add an email or phone number so someone can reply."; return; } $("button", f).disabled = true; const err = await submitRequest(kind, fd); if (err && /not open/i.test(err)) { keepRequest({ kind, ...fd }); f.replaceWith(el(`<p class="item">Online booking opens very soon. I have kept your request safe on this device, so you will not need to fill it in again.</p>`)); return; } if (err) { $(".err", f).textContent = err; $("button", f).disabled = false; } else f.replaceWith(el(`<p class="item">Thank you. Your request has been received. Someone will contact you to confirm details before anything is prepared or charged.</p>`)); };
   return f;
 }
 function panelCandles(body) {
@@ -1018,7 +1059,7 @@ function panelMe(body) {
     <li>We never sell what you share and never use it for advertising.</li>
     <li>To write AMY's replies, your messages are sent securely to our AI provider, which does not use them to train its models.</li>
     <li>When you request a session or reading, only the details you type go to our team, to arrange it.</li>
-    <li>The Ho'oponopono prayer plays from YouTube, and only if you choose to play it.</li></ul></div>`));
+    <li>The clearing tone is made inside your browser. No audio is downloaded and nothing about it is sent anywhere.</li></ul></div>`));
   const known = [];
   if (S.p.firstName) known.push(["firstName", "Name you go by", S.p.firstName]);
   if (S.p.fullName) known.push(["fullName", "Full name at birth", S.p.fullName]);
@@ -1043,7 +1084,7 @@ function panelMe(body) {
   $("#homeCity", tr).appendChild(cityPicker((cty) => { S.p.homePlace = cty; save(); renderPanel(); }));
   body.appendChild(tr);
   const wipe = el(`<button class="btn">Forget everything</button>`);
-  wipe.onclick = async () => { Object.assign(S, { messages: [], p: {}, discoveries: [], intention: null, light: null, memories: [], distressed: false, lastNotice: 0, freeReading: null, readingPractice: null, birth: null }); S.consent = { history: false, memory: false }; await saveConsent(); try { sessionStorage.removeItem("amy_v3"); localStorage.removeItem("amy_space_v1"); } catch (e) { /* ignore */ } closePanel(); renderAll(); };
+  wipe.onclick = async () => { Object.assign(S, { messages: [], p: {}, discoveries: [], intention: null, light: null, memories: [], distressed: false, lastNotice: 0, freeReading: null, readingPractice: null, birth: null }); S.consent = { history: false, memory: false }; await saveConsent(); try { sessionStorage.removeItem("amy_v3"); localStorage.removeItem("amy_space_v1"); localStorage.removeItem("amy_requests"); } catch (e) { /* ignore */ } closePanel(); renderAll(); };
   body.appendChild(wipe);
   body.appendChild(el(`<p class="small muted">AMY is an AI guide, not a therapist, doctor, lawyer or religious authority. Astrology, numerology, tarot and candle readings are symbolic traditions offered for reflection and entertainment, and promise no outcome. Candle safety: never leave a flame unattended.</p>`));
 }
@@ -1093,7 +1134,7 @@ function renderAll() {
   }
   if (window.AMYPortal && $("#portal") && !$("#portal").hidden && S.p.birthDate && !AMYPortal.inProgress()) AMYPortal.skip();
   if (!$("#portal") || $("#portal").hidden) { if (S.messages.length) { showConversation(); renderThread(); } else showWelcome(); }
-  renderPanel();
+  renderPanel();  document.documentElement.classList.remove("boot");
 }
 const STARTERS = { need_to_talk: "I need to talk.", explore_myself: "I'd like to explore myself.", set_intention: "I want to set an intention." };
 
