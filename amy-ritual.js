@@ -1,149 +1,89 @@
 /* AMY's opening ritual: before any questions, AMY asks whether it is okay to clear the
-   energetic cords of whatever the visitor is carrying while Ho'oponopono music plays.
-   The music is original and made live in the browser (handpan notes in D Kurd, a soft drone,
-   a singing bowl at each of the four phrases), so it is music only: no video, no download,
-   no third party, and nothing to license. */
+   energetic cords of whatever the visitor is carrying while the Ho'oponopono prayer plays.
+   The song is the official YouTube embed ("Ho'oponopono - Full Song, Meditation, Prayer for
+   Forgiveness" by Wakes). YouTube's terms require the video itself to stay visible, so it plays
+   in a small card the visitor can close at any time. It loads only after they say yes, from
+   YouTube's privacy-enhanced domain. */
 (function () {
   "use strict";
+  const VIDEO = "CMl2T4-oq5U";
   const KEY = "amy_ritual_asked";
-  const PHRASES = ["I'm sorry", "Please forgive me", "Thank you", "I love you"];
-  // D Kurd handpan: the classic calm, slightly melancholy scale.
-  const SCALE = [146.83, 220.0, 233.08, 261.63, 293.66, 329.63, 349.23, 392.0, 440.0];
-  const LIMIT_MS = 12 * 60 * 1000; // a gentle fade after twelve minutes
-  let box = null, ctx = null, master = null, bus = null, timers = [], playing = false, step = 0, phrase = 0, startedAt = 0, droneNodes = [];
+  let box = null, player = null, apiP = null;
 
   const css = `
-  #amyRitual { position: fixed; z-index: 60; right: 16px; bottom: 16px; display: flex; align-items: center; gap: 8px; padding: 7px 8px 7px 12px; border-radius: 99px; background: rgba(20,10,13,.92); border: 1px solid rgba(214,168,92,.5); box-shadow: 0 10px 30px rgba(0,0,0,.45); color: #f3e6cf; font-size: 12.5px; max-width: calc(100vw - 32px); }
+  #amyRitual { position: fixed; z-index: 60; width: 212px; box-sizing: border-box; border-radius: 14px; overflow: hidden; background: rgba(20,10,13,.94); border: 1px solid rgba(214,168,92,.5); box-shadow: 0 12px 36px rgba(0,0,0,.5); color: #f3e6cf; right: 16px; bottom: 16px; }
   #amyRitual[hidden] { display: none; }
-  #amyRitual .rt-note { color: #e8c27a; animation: rtpulse 2.4s ease-in-out infinite; }
-  #amyRitual.paused .rt-note { animation: none; opacity: .5; }
-  @keyframes rtpulse { 50% { opacity: .35; } }
-  #amyRitual .rt-text { display: grid; line-height: 1.25; min-width: 118px; }
-  #amyRitual .rt-text b { font-weight: 400; letter-spacing: .04em; }
-  #amyRitual .rt-text span { font-size: 10.5px; color: rgba(243,230,207,.5); }
-  #amyRitual .rt-ph { transition: opacity .8s ease; }
-  #amyRitual button { font: inherit; font-size: 12px; line-height: 1; width: 26px; height: 26px; padding: 0; border-radius: 50%; border: 1px solid rgba(214,168,92,.45); background: transparent; color: #e8c27a; cursor: pointer; flex: none; }
-  @media (max-width: 760px) { #amyRitual { right: 10px; bottom: auto; top: 60px; } }
-  .rt-card .rt-phr { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 10px; }
-  .rt-card .rt-phr span { padding: 7px 8px; border-radius: 10px; border: 1px solid rgba(214,168,92,.25); background: rgba(214,168,92,.07); text-align: center; font-size: 14px; }
+  #amyRitual .rt-head { display: flex; align-items: center; gap: 6px; padding: 5px 6px 5px 10px; font-size: 11px; letter-spacing: .05em; }
+  #amyRitual .rt-head b { font-weight: 400; color: #e8c27a; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #amyRitual .rt-head button { font: inherit; font-size: 13px; line-height: 1; width: 22px; height: 22px; padding: 0; border-radius: 50%; border: 1px solid rgba(214,168,92,.45); background: transparent; color: #e8c27a; cursor: pointer; }
+  #amyRitual .rt-vid { position: relative; width: 210px; height: 210px; background: #000; } /* YouTube needs at least 200 x 200 fully visible to play */
+  #amyRitual .rt-vid iframe { width: 100%; height: 100%; border: 0; display: block; }
+  #amyRitual .rt-wait { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 14px; font-size: 12px; line-height: 1.5; color: rgba(243,230,207,.85); background: radial-gradient(circle at 50% 45%, rgba(232,194,122,.18), #0b0508 70%); pointer-events: none; transition: opacity .6s ease; }
+  #amyRitual .rt-wait.gone { opacity: 0; }
+  #amyRitual .rt-foot { padding: 4px 8px 5px; font-size: 9.5px; line-height: 1.35; color: rgba(243,230,207,.5); text-align: center; }
+  /* Keep the corner clear: lift what normally sits there while the prayer plays. */
+  body.rt-on .sky-caption { bottom: calc(clamp(16px, 3vw, 32px) + 274px) !important; }
+  body.rt-on .sp-right { bottom: 292px !important; }
+  @media (max-width: 760px) { #amyRitual { right: 10px; bottom: auto; top: 62px; } }
   .rt-offer { margin-top: 14px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 14px; color: rgba(243,230,207,.75); }
   .rt-offer button { font: inherit; font-size: 13px; padding: 6px 14px; border-radius: 99px; border: 1px solid rgba(214,168,92,.5); background: transparent; color: #e8c27a; cursor: pointer; }
+  .rt-card .rt-phr { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 10px; }
+  .rt-card .rt-phr span { padding: 7px 8px; border-radius: 10px; border: 1px solid rgba(214,168,92,.25); background: rgba(214,168,92,.07); text-align: center; font-size: 14px; }
   `;
 
   function mount() {
     if (box) return;
-    box = document.createElement("div"); box.id = "amyRitual"; box.hidden = true; box.setAttribute("role", "region"); box.setAttribute("aria-label", "Ho'oponopono music");
-    box.innerHTML = `<span class="rt-note" aria-hidden="true">&#9835;&#xFE0E;</span><div class="rt-text"><b class="rt-ph">${PHRASES[0]}</b><span>Ho'oponopono · music</span></div>
-      <button type="button" data-a="pause" aria-label="Pause the music" title="Pause">&#10074;&#10074;&#xFE0E;</button><button type="button" data-a="close" aria-label="Stop the music" title="Stop">&#10005;&#xFE0E;</button>`;
+    box = document.createElement("div"); box.id = "amyRitual"; box.hidden = true; box.setAttribute("role", "region"); box.setAttribute("aria-label", "Ho'oponopono prayer");
+    box.innerHTML = `<div class="rt-head"><b title="I'm sorry · Please forgive me · Thank you · I love you">&#9835;&#xFE0E; Ho'oponopono</b><button type="button" data-a="close" aria-label="Stop the prayer and close" title="Stop and close">&#10005;&#xFE0E;</button></div>
+      <div class="rt-vid"><div id="amyRitualPlayer"></div><div class="rt-wait">&#9835;&#xFE0E; The prayer is starting…</div></div>
+      <div class="rt-foot">Hawaiian prayer of forgiveness · Song by Wakes</div>`;
     box.querySelector("[data-a=close]").onclick = stop;
-    box.querySelector("[data-a=pause]").onclick = togglePause;
     document.body.appendChild(box);
-    window.addEventListener("amy-voice", () => setLevel(0.8));
+    window.addEventListener("amy-voice", () => { try { if (player && player.setVolume) player.setVolume(volume()); } catch (e) { /* ignore */ } });
   }
 
   // Softer under AMY's voice so the two never compete.
-  const level = () => (typeof S !== "undefined" && S.voiceOn ? 0.32 : 0.6);
-  function setLevel(sec) { if (master && ctx) { master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setTargetAtTime(level(), ctx.currentTime, sec || 0.8); } }
+  const volume = () => (typeof S !== "undefined" && S.voiceOn ? 30 : 60);
 
-  // A soft hall: a decaying noise impulse.
-  function reverb() {
-    const len = Math.floor(ctx.sampleRate * 4.2), ir = ctx.createBuffer(2, len, ctx.sampleRate);
-    for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6); }
-    const cv = ctx.createConvolver(); cv.buffer = ir; return cv;
+  function loadAPI() {
+    if (apiP) return apiP;
+    apiP = new Promise((resolve, reject) => {
+      if (window.YT && window.YT.Player) return resolve();
+      const prev = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = () => { try { if (prev) prev(); } catch (e) { /* ignore */ } resolve(); };
+      const s = document.createElement("script"); s.src = "https://www.youtube.com/iframe_api"; s.onerror = () => reject(new Error("youtube")); document.head.appendChild(s);
+    });
+    return apiP;
   }
 
-  function setup() {
-    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
-    ctx = new AC();
-    master = ctx.createGain(); master.gain.value = 0.0001;
-    const tone = ctx.createBiquadFilter(); tone.type = "lowpass"; tone.frequency.value = 3200;
-    const wet = ctx.createGain(); wet.gain.value = 0.55; const dry = ctx.createGain(); dry.gain.value = 0.7;
-    bus = ctx.createGain(); const rv = reverb();
-    bus.connect(dry); bus.connect(rv); rv.connect(wet); dry.connect(tone); wet.connect(tone); tone.connect(master); master.connect(ctx.destination);
-    return true;
+  function fallback() {
+    const v = box.querySelector(".rt-vid");
+    v.innerHTML = `<div style="height:100%;display:grid;place-items:center;text-align:center;padding:16px;font-size:13px;line-height:1.5">The prayer could not play here.<br><a href="https://www.youtube.com/watch?v=${VIDEO}" target="_blank" rel="noopener" style="color:#e8c27a">Open it on YouTube</a></div>`;
   }
 
-  // One handpan note: a warm fundamental, its octave and a soft fifth, struck and left to ring.
-  function pan(freq, when, vel) {
-    const out = ctx.createGain(); out.connect(bus);
-    [[1, 1], [2, 0.32], [3, 0.08]].forEach(([mult, amp]) => {
-      const o = ctx.createOscillator(), g = ctx.createGain();
-      o.type = "sine"; o.frequency.value = freq * mult; o.detune.value = (Math.random() - 0.5) * 6;
-      g.gain.setValueAtTime(0.0001, when); g.gain.exponentialRampToValueAtTime(0.22 * vel * amp, when + 0.012);
-      g.gain.exponentialRampToValueAtTime(0.0001, when + (mult === 1 ? 3.8 : 1.8));
-      o.connect(g); g.connect(out); o.start(when); o.stop(when + 4);
+  const waitEl = () => box && box.querySelector(".rt-wait");
+  const started = () => { const w = waitEl(); if (w) w.classList.add("gone"); };
+  // Load YouTube's player while AMY is still asking, so "yes" starts the prayer quickly.
+  function preload() { loadAPI().catch(() => {}); }
+
+  async function play() {
+    mount(); box.hidden = false; document.body.classList.add("rt-on");
+    try { await loadAPI(); } catch (e) { fallback(); return; }
+    if (player && player.playVideo) { try { player.seekTo(0); player.playVideo(); } catch (e) { /* ignore */ } return; }
+    setTimeout(() => { const w = waitEl(); if (w && !w.classList.contains("gone")) w.innerHTML = "Tap the video to start the prayer."; w && (w.style.pointerEvents = "none"); }, 9000);
+    player = new YT.Player("amyRitualPlayer", {
+      host: "https://www.youtube-nocookie.com", videoId: VIDEO, width: "100%", height: "100%",
+      playerVars: { autoplay: 1, playsinline: 1, rel: 0, modestbranding: 1 },
+      events: {
+        onReady: (e) => { try { e.target.setVolume(volume()); e.target.playVideo(); } catch (x) { /* ignore */ }
+          setTimeout(() => { try { if (e.target.getPlayerState() !== 1) { const w = waitEl(); if (w) { w.classList.remove("gone"); w.innerHTML = "Tap &#9654;&#xFE0E; to start the prayer"; w.style.background = "rgba(11,5,8,.55)"; w.style.alignItems = "end"; w.style.paddingBottom = "18px"; } } } catch (x) { /* ignore */ } }, 3500); },
+        onStateChange: (e) => { if (e.data === 1) started(); if (e.data === 0) setTimeout(() => { if (box) box.hidden = true; document.body.classList.remove("rt-on"); }, 1500); }, // playing: clear the veil; ended: fold away quietly
+        onError: () => fallback(),
+      },
     });
   }
 
-  // A singing bowl: inharmonic partials with a long, slow bloom.
-  function bowl(when) {
-    const base = 196, out = ctx.createGain(); out.connect(bus);
-    [[1, 0.16], [2.76, 0.07], [5.4, 0.03], [8.93, 0.012]].forEach(([r, amp]) => {
-      const o = ctx.createOscillator(), g = ctx.createGain(); o.type = "sine"; o.frequency.value = base * r;
-      const wob = ctx.createOscillator(), wg = ctx.createGain(); wob.frequency.value = 3.2 + Math.random(); wg.gain.value = amp * 0.25; wob.connect(wg); wg.connect(g.gain);
-      g.gain.setValueAtTime(0.0001, when); g.gain.exponentialRampToValueAtTime(amp, when + 0.04); g.gain.exponentialRampToValueAtTime(0.0001, when + 9);
-      o.connect(g); g.connect(out); o.start(when); o.stop(when + 9.2); wob.start(when); wob.stop(when + 9.2);
-    });
-  }
-
-  function drone() {
-    [[73.42, 0.05], [110.0, 0.03], [146.83, 0.018]].forEach(([f, amp]) => {
-      const o = ctx.createOscillator(), g = ctx.createGain(), lfo = ctx.createOscillator(), lg = ctx.createGain();
-      o.type = "sine"; o.frequency.value = f; g.gain.value = amp; lfo.frequency.value = 0.05 + Math.random() * 0.05; lg.gain.value = amp * 0.6;
-      lfo.connect(lg); lg.connect(g.gain); o.connect(g); g.connect(bus); o.start(); lfo.start(); droneNodes.push(o, lfo);
-    });
-  }
-
-  // A slow, wandering melody; every sixteen notes a bowl and the next of the four phrases.
-  let idx = 4;
-  function tick() {
-    if (!playing || !ctx) return;
-    if (Date.now() - startedAt > LIMIT_MS) { fadeOut(); return; }
-    const t = ctx.currentTime + 0.05;
-    if (step % 16 === 0) { bowl(t); showPhrase(); }
-    idx = Math.max(0, Math.min(SCALE.length - 1, idx + [-2, -1, -1, 0, 1, 1, 2][Math.floor(Math.random() * 7)]));
-    pan(SCALE[idx], t, 0.7 + Math.random() * 0.3);
-    if (Math.random() < 0.22) pan(SCALE[Math.max(0, idx - 2)], t + 0.18, 0.45);
-    if (step % 8 === 0) pan(SCALE[0], t, 0.5); // the ding, the low centre note
-    step++;
-    timers.push(setTimeout(tick, 900 + Math.random() * 900 + (step % 4 === 0 ? 900 : 0)));
-  }
-
-  function showPhrase() {
-    const el = box && box.querySelector(".rt-ph"); if (!el) return;
-    el.style.opacity = 0; setTimeout(() => { el.textContent = PHRASES[phrase % 4]; el.style.opacity = 1; phrase++; }, 500);
-  }
-
-  function play() {
-    mount(); box.hidden = false; box.classList.remove("paused");
-    try {
-      if (!ctx && !setup()) { box.querySelector(".rt-text span").textContent = "Music is not supported here"; return; }
-      if (ctx.state === "suspended") ctx.resume(); // must happen inside the tap
-    } catch (e) { return; }
-    if (playing) return;
-    playing = true; startedAt = Date.now(); step = 0; phrase = 0;
-    if (!droneNodes.length) drone();
-    setLevel(1.5); tick();
-    const pb = box.querySelector("[data-a=pause]"); pb.innerHTML = "&#10074;&#10074;&#xFE0E;"; pb.setAttribute("aria-label", "Pause the music");
-  }
-
-  function togglePause() {
-    if (!ctx) return;
-    const pb = box.querySelector("[data-a=pause]");
-    if (ctx.state === "running") { ctx.suspend(); box.classList.add("paused"); pb.innerHTML = "&#9654;&#xFE0E;"; pb.setAttribute("aria-label", "Play the music"); }
-    else { ctx.resume(); box.classList.remove("paused"); pb.innerHTML = "&#10074;&#10074;&#xFE0E;"; pb.setAttribute("aria-label", "Pause the music"); }
-  }
-
-  function halt() { playing = false; timers.forEach(clearTimeout); timers = []; }
-  function fadeOut() {
-    halt(); if (!ctx) return;
-    master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setTargetAtTime(0.0001, ctx.currentTime, 2.5);
-    setTimeout(() => { try { droneNodes.forEach((n) => n.stop()); } catch (e) { /* ignore */ } droneNodes = []; if (box) box.hidden = true; try { ctx.suspend(); } catch (e) { /* ignore */ } }, 9000);
-  }
-  function stop() {
-    halt(); if (box) box.hidden = true;
-    if (ctx) { try { master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.3); droneNodes.forEach((n) => n.stop(ctx.currentTime + 1.5)); } catch (e) { /* ignore */ } droneNodes = []; }
-  }
+  function stop() { try { if (player && player.stopVideo) player.stopVideo(); } catch (e) { /* ignore */ } if (box) box.hidden = true; document.body.classList.remove("rt-on"); }
 
   function asked() { try { return sessionStorage.getItem(KEY) === "1"; } catch (e) { return false; } }
   function markAsked() { try { sessionStorage.setItem(KEY, "1"); } catch (e) { /* ignore */ } }
@@ -155,28 +95,29 @@
       <div class="rt-phr"><span>I'm sorry</span><span>Please forgive me</span><span>Thank you</span><span>I love you</span></div></div>`;
   }
 
+  (function styleNow() { if (!document.getElementById("amy-ritual-style")) { const st = document.createElement("style"); st.id = "amy-ritual-style"; st.textContent = css; document.head.appendChild(st); } })();
   // For visitors who go straight to the conversation: the same invitation on the welcome screen,
-  // and the music is always one tap away in the menu.
+  // and the prayer is always one tap away in the menu.
   function offerInChat() {
     try {
       const menu = document.getElementById("menu");
       if (menu && !document.getElementById("menuRitual")) {
-        const b = document.createElement("button"); b.id = "menuRitual"; b.textContent = "Ho'oponopono music";
+        const b = document.createElement("button"); b.id = "menuRitual"; b.textContent = "Ho'oponopono prayer";
         b.onclick = () => { menu.classList.remove("open"); play(); };
         const hr = menu.querySelector("hr"); menu.insertBefore(b, hr || null);
       }
       const lead = document.querySelector("#welcome .lead");
       if (lead && !asked() && !document.getElementById("rtOffer")) {
         const o = document.createElement("div"); o.id = "rtOffer"; o.className = "rt-offer";
-        o.innerHTML = `<span>Before we begin, would you like to clear the energetic cords of what you are carrying?</span><button type="button" data-a="yes">Yes, play the Ho'oponopono music</button><button type="button" data-a="no">Not now</button>`;
+        o.innerHTML = `<span>Before we begin, would you like to clear the energetic cords of what you are carrying?</span><button type="button" data-a="yes">Yes, play the Ho'oponopono prayer</button><button type="button" data-a="no">Not now</button>`;
         o.querySelector("[data-a=yes]").onclick = () => { markAsked(); o.remove(); play(); };
         o.querySelector("[data-a=no]").onclick = () => { markAsked(); o.remove(); };
+        o.addEventListener("pointerenter", preload, { once: true });
         lead.insertAdjacentElement("afterend", o);
       }
     } catch (e) { /* never block the conversation */ }
   }
-
-  (function styleNow() { if (!document.getElementById("amy-ritual-style")) { const st = document.createElement("style"); st.id = "amy-ritual-style"; st.textContent = css; document.head.appendChild(st); } })();
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", offerInChat); else offerInChat();
-  window.AMYRitual = { play, stop, asked, markAsked, cardHTML, preload: () => {} };
+
+  window.AMYRitual = { play, stop, asked, markAsked, cardHTML, preload };
 })();
