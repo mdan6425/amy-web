@@ -166,18 +166,7 @@
         b.onclick = () => { menu.classList.remove("open"); preload(); play(); };
         const hr = menu.querySelector("hr"); menu.insertBefore(b, hr || null);
       }
-      const lead = document.querySelector("#welcome .lead");
-      if (lead && !asked() && !document.getElementById("rtOffer")) {
-        const o = document.createElement("div"); o.id = "rtOffer"; o.className = "rt-offer";
-        o.innerHTML = `<span>Before we begin, would you like to gently clear the energetic cords of what you are carrying? It takes one breath.</span><button type="button" data-a="yes">Yes, let's clear</button><button type="button" data-a="no">Not now</button>`;
-        o.querySelector("[data-a=yes]").onclick = () => {
-          markAsked(); preload(); play();
-          o.innerHTML = `<span>Breathe in. As you breathe out, say softly:</span>${phrasesHTML(true)}`; lightPhrases(o);
-          setTimeout(() => o.remove(), 16000);
-        };
-        o.querySelector("[data-a=no]").onclick = () => { markAsked(); o.remove(); };
-        lead.insertAdjacentElement("afterend", o);
-      }
+      // AMY 5.0: the clearing is never pushed on the first screen; it is offered inside the birth sky and kept in the menu.
     } catch (e) { /* never block the conversation */ }
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", offerInChat); else offerInChat();
