@@ -115,8 +115,7 @@
   .sp-toggle { font: inherit; font-size: 13px; padding: 6px 12px; border-radius: 99px; border: 1px solid rgba(214,168,92,.45); background: transparent; color: #e8c27a; cursor: pointer; margin-right: 8px; white-space: nowrap; }
   .sp-sheet { position: fixed; inset: 64px 0 0 0; z-index: 45; overflow: auto; background: rgba(18,8,13,.97); padding: 8px 14px 40px; display: grid; gap: 4px; align-content: start; }
   .sp-sheet .sp-close { justify-self: end; }
-  @media (max-width: 1299px) { .sp-rail { display: none !important; } }
-  @media (min-width: 1300px) { .sp-toggle { display: none; } }
+  .sp-rail { display: none !important; }
   @media (max-width: 760px) { .sp-toggle { padding: 5px 10px; margin-right: 4px; } .sp-toggle .t { display: none; } }
   .app.panel-open .sp-right { display: none !important; }
   `;
