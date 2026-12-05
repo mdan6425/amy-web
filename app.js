@@ -164,7 +164,7 @@ SAFETY (overrides everything)
 /* ---------------- State ---------------- */
 const S = {
   messages: [], p: {}, birth: null, journal: [], mission: null, thread: null, declined: [], afterDiscovery: null, discoveries: [], intention: null, light: null, memories: [],
-  consent: { history: false, memory: false }, lastNotice: 0, voiceOn: true, distressed: false, busy: false,
+  consent: { history: false, memory: false }, lastNotice: 0, voiceOn: false, distressed: false, busy: false,
 };
 const caps = { sample: null, db: null, user: null, tts: null, dict: null, id: null };
 let abortCtl = null;
@@ -413,7 +413,7 @@ function tools() {
       } },
     { name: "search_library", description: "Search the AMY Library (The AMY Book of Craft and Stillness).", inputSchema: { type: "object", properties: { query: { type: "string" } }, required: ["query"] },
       execute: async ({ query }) => ({ passages: await librarySearch(query, 3) }) },
-    { name: "offer_panel", description: "Offer to open something beside the conversation. It opens only if they tap Open.", inputSchema: { type: "object", properties: { kind: { type: "string", enum: ["soul-map", "today", "light-work", "meditate", "library", "candles", "sessions"] }, label: { type: "string" } }, required: ["kind", "label"] },
+    { name: "offer_panel", description: "Offer to open something beside the conversation. It opens only if they tap Open.", inputSchema: { type: "object", properties: { kind: { type: "string", enum: ["studio", "soul-map", "today", "light-work", "meditate", "library", "candles", "sessions"] }, label: { type: "string" } }, required: ["kind", "label"] },
       execute: async (i) => { addPart({ type: "widget", kind: "panel", data: i }); return { offered: true }; } },
     { name: "begin_light_work", description: "Begin the free seven-day Light Work, only after the person explicitly chooses to begin.", inputSchema: { type: "object", properties: { intentionText: { type: "string" }, practice: { type: "string", enum: ["prayer", "meditation", "reflection"] } }, required: ["intentionText", "practice"] },
       execute: async (i) => { startLight(i.intentionText, i.practice); addPart({ type: "card", kind: "light", data: {} }); const d = L.planFor(S.light.practice, S.light.tradition)[0]; return { started: true, day1: d }; } },
@@ -798,7 +798,7 @@ function mdBook(src) {
 
 /* ---------------- Panels ---------------- */
 const PANELS = { "soul-map": "Your Soul Map", checkin: "Daily check-in", mission: "Your mission", bench: "Conversation tests", today: "Today's sky", "light-work": "Light Work", meditate: "Meditations", library: "The Library", candles: "Candles", sessions: "Pastor and readers", me: "You and your privacy" };
-function openPanel(name) { if (!PANELS[name]) return; if (location.hash !== "#" + name) location.hash = name; else renderPanel(); }
+function openPanel(name) { if (name === "studio") { if (window.AMYStudio) AMYStudio.open(); return; } if (!PANELS[name]) return; if (location.hash !== "#" + name) location.hash = name; else renderPanel(); }
 function closePanel() { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { location.hash = ""; } renderPanel(); }
 function renderPanel() {
   const name = location.hash.replace("#", "");
@@ -1039,6 +1039,7 @@ function requestForm(kind, label, extra) {
   return f;
 }
 function panelCandles(body) {
+  const cs = el(`<button class="btn solid" style="margin-bottom:12px">Create my candle</button>`); cs.onclick = () => { closePanel(); if (window.AMYStudio) AMYStudio.open(); }; body.appendChild(cs);
   body.appendChild(el(`<p class="muted">A free practice is always enough. A prepared candle is an optional companion: dressed, with your words on the glass. Requests are confirmed personally before anything is made or charged.</p>`));
   const trad = S.p.tradition || "open";
   const list = el(`<div class="list"></div>`);
@@ -1135,7 +1136,7 @@ let portalChecked = false;
 function renderAll() {
   if (!portalChecked && window.AMYPortal) {
     portalChecked = true;
-    if (AMYPortal.shouldShow()) { AMYPortal.open(); renderPanel(); return; }
+    // AMY 5.0: no forced onboarding. The birth sky is an invitation, never the front door.
     AMYPortal.background();
   }
   if (window.AMYPortal && $("#portal") && !$("#portal").hidden && S.p.birthDate && !AMYPortal.inProgress()) AMYPortal.skip();
@@ -1149,6 +1150,11 @@ document.addEventListener("DOMContentLoaded", async () => {
   loadPortrait();
   bindComposer($("#homeForm")); bindComposer($("#chatForm"));
   $$("[data-starter]").forEach((b) => (b.onclick = () => send(STARTERS[b.dataset.starter])));
+  // Two doors from the first screen: create a candle, or simply talk.
+  const openStudio = () => { if (window.AMYStudio) AMYStudio.open(); };
+  ["#createCandle", "#heroCandle", "#menuCreate"].forEach((id) => { const b = $(id); if (b) b.onclick = () => { $("#menu").classList.remove("open"); openStudio(); }; });
+  if ($("#talkAmy")) $("#talkAmy").onclick = () => $("#homeInput").focus();
+  if ($("#skyStarter")) $("#skyStarter").onclick = () => AMYPortal.open(true);
   $("#home").onclick = () => { closePanel(); };
   $("#panelClose").onclick = () => { closePanel(); ($("#dock").hidden ? $("#homeInput") : $("#chatInput")).focus(); };
   const menu = $("#menu"), mb = $("#menuBtn");
