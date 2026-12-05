@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AMY · Soul and Intention Cards</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Marcellus&family=Newsreader:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  /* AMY Soul and Intention Cards: 2.5 x 3.5 inch cards for the candle box or the altar photo.
+     Everything is worked out in this browser with AMY's own astronomy library; nothing typed here is sent anywhere. */
+  :root { --bg: #140a0f; --ink: #f3e6cf; --mist: #c9b49a; --gold: #d6a85c; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: radial-gradient(ellipse at 50% 0%, #3a1622, #140a0f 70%) fixed; color: var(--ink); font: 15px/1.5 Newsreader, Georgia, serif; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 22px 20px 60px; display: grid; grid-template-columns: 390px 1fr; gap: 28px; align-items: start; }
+  .panel { background: rgba(26,12,18,.92); border: 1px solid rgba(214,168,92,.35); border-radius: 18px; padding: 18px; position: sticky; top: 16px; }
+  .panel h1 { font: 400 20px/1.2 Marcellus, serif; letter-spacing: .06em; margin: 0 0 4px; color: #f6dfa6; }
+  .panel .lead { margin: 0 0 14px; font-size: 13.5px; color: var(--mist); }
+  .tabs { display: flex; gap: 6px; margin-bottom: 12px; }
+  .tabs button { flex: 1; }
+  label { display: block; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); margin: 10px 0 4px; }
+  input, select { width: 100%; font: inherit; font-size: 15px; color: var(--ink); background: rgba(10,5,8,.7); border: 1px solid rgba(214,168,92,.35); border-radius: 10px; padding: 8px 10px; }
+  input:focus, select:focus { outline: 2px solid rgba(214,168,92,.6); outline-offset: 1px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .check { display: flex; align-items: center; gap: 7px; font-size: 13px; color: var(--mist); margin-top: 6px; letter-spacing: 0; text-transform: none; }
+  .check input { width: auto; }
+  .hint { font-size: 12px; color: rgba(243,230,207,.55); margin: 4px 0 0; }
+  .city { position: relative; }
+  .city .list { position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 5; max-height: 210px; overflow-y: auto; background: #1d0d14; border: 1px solid rgba(214,168,92,.45); border-radius: 10px; padding: 4px; }
+  .city .list[hidden] { display: none; }
+  .city .list button { display: block; width: 100%; text-align: left; border: 0; background: none; color: var(--ink); font: inherit; font-size: 14px; padding: 6px 8px; border-radius: 7px; cursor: pointer; }
+  .city .list button:hover { background: rgba(214,168,92,.15); }
+  .city .list small { color: var(--mist); }
+  .seg { display: flex; gap: 6px; }
+  .seg button { flex: 1; }
+  button.b { font: inherit; font-size: 14px; padding: 8px 12px; border-radius: 99px; border: 1px solid rgba(214,168,92,.5); background: transparent; color: #f0cf88; cursor: pointer; }
+  button.b[aria-pressed="true"] { background: rgba(214,168,92,.18); border-color: #e8c27a; color: #fff1d2; }
+  button.solid { background: linear-gradient(180deg, #f0cf88, #c9963f); color: #1b0d14; border: 0; font-weight: 500; }
+  .actions { display: grid; gap: 8px; margin-top: 16px; }
+  .tips { font-size: 12.5px; color: rgba(243,230,207,.6); margin: 14px 0 0; }
+  .note { font-size: 12.5px; color: #f0cf88; min-height: 18px; margin: 8px 0 0; }
+  .sheet { display: grid; justify-content: center; align-content: start; gap: .35in; padding-top: 6px; }
+  .sheet.four { grid-template-columns: repeat(2, 2.5in); }
+  .cw { position: relative; width: 2.5in; height: 3.5in; outline: 1px dashed rgba(243,230,207,.35); outline-offset: .06in; }
+  .cw svg { display: block; width: 2.5in; height: 3.5in; }
+  .cw.on { outline-color: #e8c27a; }
+  .cw.empty { display: grid; place-items: center; border: 1px dashed rgba(243,230,207,.25); border-radius: 10px; color: rgba(243,230,207,.45); font-size: 13px; text-align: center; padding: 14px; cursor: pointer; outline: 0; }
+  .cw.pick { cursor: pointer; }
+  @media (max-width: 900px) { .wrap { grid-template-columns: 1fr; } .panel { position: static; } }
+  @page { size: letter; margin: 0.4in; }
+  @media print {
+    .no-print { display: none !important; }
+    body { background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .wrap { display: block; padding: 0; max-width: none; }
+    .sheet { gap: .35in; padding-top: .2in; }
+    .cw { outline: .5pt dashed #9a9a9a; outline-offset: .06in; }
+    .cw.empty { visibility: hidden; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="panel no-print" aria-label="Card details">
+    <h1>Soul and Intention Cards</h1>
+    <p class="lead">Fill in an order and AMY works out the sky. Print on 65 to 80 lb cardstock, or download a picture to email.</p>
+
+    <div class="tabs" id="tabs" hidden></div>
+
+    <label for="fName">Name</label>
+    <input id="fName" maxlength="40" placeholder="Their name as it should appear" autocomplete="off">
+
+    <div class="two">
+      <div><label for="fDate">Birth date</label><input id="fDate" type="date"></div>
+      <div><label for="fTime">Birth time</label><input id="fTime" type="time"></div>
+    </div>
+    <label class="check"><input id="fNoTime" type="checkbox"> Birth time unknown (no Moon sign, Rising or birth star)</label>
+
+    <label for="fCity">Birth city</label>
+    <div class="city"><input id="fCity" placeholder="Type a city or town, then choose it" autocomplete="off"><div class="list" id="cityList" hidden></div></div>
+    <p class="hint" id="cityNote"></p>
+
+    <label for="fCandle">Candle</label>
+    <select id="fCandle">
+      <option>Love &amp; Renewal</option>
+      <option>Money &amp; Road Opener</option>
+      <option>Protection &amp; Uncrossing</option>
+      <option>Peace &amp; Family Healing</option>
+      <option>Five-Candle Deep Series</option>
+      <option value="__other">Another candle (type it)</option>
+    </select>
+    <input id="fCandleOther" maxlength="34" placeholder="Candle name" hidden style="margin-top:6px">
+
+    <label for="fIntent">Intention <span id="intentCount" style="letter-spacing:0;text-transform:none;color:var(--mist)">(60 characters)</span></label>
+    <input id="fIntent" maxlength="60" placeholder="For example: To open my heart to aligned love">
+
+    <div class="two">
+      <div><label for="fWhen">Date on the card</label><input id="fWhen" type="date"></div>
+      <div><label for="fWhenLabel">Worded as</label><select id="fWhenLabel"><option>Light on</option><option>Lit on</option><option>Begun on</option></select></div>
+    </div>
+    <p class="hint">Starts on the candle's traditional day (Love on Friday for Venus, Money on Thursday for Jupiter, Protection on Saturday for Saturn). Change it if you like.</p>
+
+    <label>Card style</label>
+    <div class="seg"><button class="b" type="button" data-theme="burgundy" aria-pressed="true">Burgundy and gold</button><button class="b" type="button" data-theme="parchment" aria-pressed="false">Ink-saver parchment</button></div>
+    <label>Layout</label>
+    <div class="seg"><button class="b" type="button" data-layout="one" aria-pressed="true">One card</button><button class="b" type="button" data-layout="four" aria-pressed="false">Four on a page</button></div>
+
+    <div class="actions">
+      <button class="b solid" type="button" id="btnPrint">Print card(s) now</button>
+      <button class="b" type="button" id="btnPng">Download picture (PNG) to email</button>
+      <button class="b" type="button" id="btnCopy" hidden>Copy this card to all four</button>
+    </div>
+    <p class="note" id="note" role="status"></p>
+    <p class="tips">In the print window choose Actual size (100%) and turn on Background graphics so the burgundy prints. Trim on the dashed lines. Nothing you type here leaves this browser.</p>
+  </section>
+
+  <main id="sheet" class="sheet one" aria-label="Cards"></main>
+</div>
+
+<script src="amy-lib.js"></script>
+<script>
+(function () {
+  "use strict";
+  const $ = (s) => document.querySelector(s);
+  const BROWSER_TZ = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC"; } catch (e) { return "UTC"; } })();
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+  // The traditional day for each candle (planetary days: Sunday Sun, Monday Moon, Tuesday Mars, Wednesday Mercury, Thursday Jupiter, Friday Venus, Saturday Saturn).
+  const DAY_OF = { "Love & Renewal": 5, "Money & Road Opener": 4, "Protection & Uncrossing": 6, "Peace & Family Healing": 1, "Five-Candle Deep Series": 1 };
+  const RULER = ["the Sun", "the Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn"];
+  const WEEKDAY = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  const MONTH = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+  // Faint constellation figures, drawn in a 100 x 100 box (the same figures as the soul card on the site).
+  const FIG = {
+    Aries: [[[12, 58], [40, 44], [66, 38], [82, 44]]],
+    Taurus: [[[10, 18], [38, 46], [48, 54], [60, 50], [88, 20]], [[48, 54], [44, 70], [30, 84]]],
+    Gemini: [[[22, 12], [24, 40], [20, 64], [14, 88]], [[46, 10], [50, 38], [54, 62], [60, 86]], [[24, 40], [50, 38]]],
+    Cancer: [[[50, 50], [30, 20]], [[50, 50], [72, 26]], [[50, 50], [44, 82]], [[50, 50], [76, 74]]],
+    Leo: [[[78, 30], [70, 18], [58, 20], [54, 32], [62, 42], [58, 56], [30, 62], [14, 72]], [[58, 56], [36, 48], [30, 62]]],
+    Virgo: [[[14, 30], [30, 36], [44, 42], [58, 40], [72, 30], [86, 20]], [[44, 42], [46, 62], [40, 84]], [[58, 40], [64, 62], [76, 80]]],
+    Libra: [[[50, 16], [30, 46], [70, 46], [50, 16]], [[30, 46], [26, 74]], [[70, 46], [76, 76]]],
+    Scorpio: [[[84, 18], [78, 30], [70, 40], [60, 48], [50, 58], [44, 72], [42, 84], [30, 88], [20, 80], [24, 70]], [[84, 18], [92, 30]], [[84, 18], [74, 10]]],
+    Sagittarius: [[[30, 40], [46, 34], [60, 40], [62, 58], [44, 64], [30, 58], [30, 40]], [[60, 40], [76, 30], [84, 40], [62, 58]], [[46, 34], [52, 22]]],
+    Capricorn: [[[14, 30], [40, 52], [64, 70], [82, 56], [88, 34], [60, 40], [14, 30]]],
+    Aquarius: [[[20, 24], [34, 34], [50, 30], [62, 40], [56, 56], [70, 70], [60, 84]], [[50, 30], [64, 22]]],
+    Pisces: [[[10, 30], [22, 22], [30, 30], [22, 38], [10, 30]], [[30, 30], [50, 52], [66, 74], [80, 58], [86, 36], [92, 24]]],
+  };
+
+  const THEMES = {
+    burgundy: { bg1: "#33141f", bg2: "#150a0f", gold: "#d4af37", gold2: "#f1d98a", text: "#f6ead6", muted: "#cbb48f", box: "rgba(212,175,55,.08)", dark: "#3c1d29", lit: "#f6ead6" },
+    parchment: { bg1: "#fbf7ef", bg2: "#f3ead8", gold: "#a8822e", gold2: "#7e5d1d", text: "#3d1220", muted: "#7a5a48", box: "rgba(168,130,46,.08)", dark: "#e4d7bf", lit: "#c9a24a" },
+  };
+
+  const blank = () => ({ name: "", date: "", time: "", noTime: false, place: null, cityText: "", candle: "Love & Renewal", candleOther: "", intent: "", when: "", whenLabel: "Light on", whenTouched: false });
+  const state = { cards: [blank(), blank(), blank(), blank()], active: 0, theme: "burgundy", layout: "one" };
+
+  /* ---------- The sky, from AMY's own library ---------- */
+  function sky(c) {
+    if (!c.date || !window.AMYLib) return null;
+    try {
+      const t = c.noTime ? null : (c.time || null);
+      return AMYLib.Birth.birthReading({ date: c.date, time: t, place: c.place || null, fallbackZone: (c.place && c.place.tz) || BROWSER_TZ });
+    } catch (e) { return null; }
+  }
+
+  function fmtDate(iso, withDay) {
+    if (!iso) return "";
+    const [y, m, d] = iso.split("-").map(Number), dt = new Date(Date.UTC(y, m - 1, d));
+    return `${withDay ? WEEKDAY[dt.getUTCDay()] + ", " : ""}${d} ${MONTH[m - 1]} ${y}`;
+  }
+  function fmtTime(t) { if (!t) return ""; const [h, m] = t.split(":").map(Number); return `${((h + 11) % 12) + 1}:${String(m).padStart(2, "0")} ${h < 12 ? "am" : "pm"}`; }
+  function nextDay(dow) { const d = new Date(); d.setHours(12, 0, 0, 0); while (d.getDay() !== dow) d.setDate(d.getDate() + 1); return d.toLocaleDateString("en-CA"); }
+  const candleName = (c) => (c.candle === "__other" ? (c.candleOther || "Intention candle") : c.candle);
+
+  /* ---------- Drawing the card (one SVG, used for the screen, the printer and the picture) ---------- */
+  function moonPath(angle, cx, cy, R) {
+    const a = ((angle % 360) + 360) % 360, rx = Math.abs(Math.cos(a * Math.PI / 180)) * R;
+    const wax = a < 180, gib = a > 90 && a < 270, outer = wax ? 1 : 0, inner = wax ? (gib ? 1 : 0) : (gib ? 0 : 1);
+    return `M${cx} ${cy - R} A${R} ${R} 0 0 ${outer} ${cx} ${cy + R} A${rx.toFixed(2)} ${R} 0 0 ${inner} ${cx} ${cy - R}Z`;
+  }
+  function wrap(text, max, lines) {
+    const words = String(text || "").trim().split(/\s+/).filter(Boolean), out = [];
+    let cur = "";
+    for (const w of words) { if ((cur + " " + w).trim().length > max && cur) { out.push(cur); cur = w; } else cur = (cur + " " + w).trim(); }
+    if (cur) out.push(cur);
+    if (out.length > lines) { out.length = lines; out[lines - 1] = out[lines - 1].replace(/\s*\S*$/, "") + "…"; }
+    return out;
+  }
+  const CORNER = "M2 22V8a6 6 0 0 1 6-6h14M5 22V10a5 5 0 0 1 5-5h12";
+
+  function cardSVG(c, opts = {}) {
+    const T = THEMES[state.theme], r = sky(c);
+    const W = 250, H = 350, mid = W / 2;
+    const fontD = "'Cormorant Garamond', Georgia, serif", fontM = "Marcellus, Georgia, serif";
+    const t = (x, y, s, size, extra = "") => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${size}" ${extra}>${esc(s)}</text>`;
+    const sun = r && r.sun && r.sun.tropical;
+    const timeKnown = !!(r && r.timeKnown);
+    // Art: the Sun sign's constellation behind the birth Moon, lit as it was that night.
+    let art = "";
+    if (sun && FIG[sun]) {
+      const pts = new Map(); FIG[sun].forEach((l) => l.forEach(([x, y]) => pts.set(x + "," + y, [x, y])));
+      // Fit the figure into a wide band behind the Moon (centred on its own shape), so it frames rather than crowds it.
+      const P = [...pts.values()], xs = P.map((p) => p[0]), ys = P.map((p) => p[1]);
+      const bw = Math.max(1, Math.max(...xs) - Math.min(...xs)), bh = Math.max(1, Math.max(...ys) - Math.min(...ys));
+      const k = Math.min(170 / bw, 66 / bh), ox = mid - (Math.min(...xs) + bw / 2) * k, oy = 80 - (Math.min(...ys) + bh / 2) * k;
+      const X = (x) => (ox + x * k).toFixed(1), Y = (y) => (oy + y * k).toFixed(1);
+      art += `<g opacity=".5">${FIG[sun].map((l) => `<polyline points="${l.map(([x, y]) => X(x) + "," + Y(y)).join(" ")}" fill="none" stroke="${T.gold}" stroke-width=".55"/>`).join("")}${P.map(([x, y]) => `<circle cx="${X(x)}" cy="${Y(y)}" r="1.4" fill="${T.gold2}"/>`).join("")}</g>`;
+    }
+    const mx = mid, my = 84, R = 15;
+    art += `<circle cx="${mx}" cy="${my}" r="${R + 6}" fill="none" stroke="${T.gold}" stroke-width=".5" opacity=".6"/><circle cx="${mx}" cy="${my}" r="${R}" fill="${T.dark}" stroke="${T.gold}" stroke-width=".5"/>`;
+    if (r && r.moonPhase) art += `<path d="${moonPath(r.moonPhase.angle, mx, my, R)}" fill="${T.lit}"/>`;
+
+    const name = c.name || "Their name";
+    const nameSize = Math.min(19, 380 / Math.max(10, name.length));
+    const city = c.place ? c.place.name : "";
+    let born = [fmtDate(c.date), timeKnown ? fmtTime(c.time) : "", city].filter(Boolean).join(" · ");
+    if (born.length > 52 && city) born = [fmtDate(c.date), timeKnown ? fmtTime(c.time) : "", city.split(",")[0]].filter(Boolean).join(" · ");
+    const lp = r && r.numbers ? r.numbers.lifePath : null;
+    let line1 = "", line2 = "";
+    if (r) {
+      if (timeKnown && r.moon) {
+        line1 = [`Sun ${sun}`, `Moon ${r.moon.tropical}`, r.rising ? `Rising ${r.rising.sign}` : ""].filter(Boolean).join(" · ");
+        line2 = [r.moon.nakshatra ? `Birth star ${r.moon.nakshatra}` : "", lp ? `Life Path ${lp}` : ""].filter(Boolean).join(" · ");
+      } else {
+        line1 = [`Sun ${sun}`, lp ? `Life Path ${lp}` : ""].filter(Boolean).join(" · ");
+      }
+    }
+    const intent = wrap(c.intent || "", 34, 2);
+    const whenDow = c.when ? new Date(c.when + "T12:00:00Z").getUTCDay() : null;
+    const whenLine = c.when ? `${fmtDate(c.when, true)} · ${RULER[whenDow]}'s day` : "";
+    const phaseLine = r && r.moonPhase ? `Born under a ${r.moonPhase.name} Moon` : "";
+    const corner = (x, y, sx, sy) => `<path d="${CORNER}" transform="translate(${x} ${y}) scale(${sx * 0.8} ${sy * 0.8})" fill="none" stroke="${T.gold}" stroke-width="1"/>`;
+    const fontStyle = opts.fontCSS ? `<style>${opts.fontCSS}</style>` : "";
+
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${opts.px ? opts.px[0] : "2.5in"}" height="${opts.px ? opts.px[1] : "3.5in"}" role="img" aria-label="AMY soul card for ${esc(name)}">${fontStyle}
+      <defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${T.bg1}"/><stop offset="1" stop-color="${T.bg2}"/></linearGradient></defs>
+      <rect width="${W}" height="${H}" rx="10" fill="url(#bg)"/>
+      <rect x="7" y="7" width="${W - 14}" height="${H - 14}" rx="7" fill="none" stroke="${T.gold}" stroke-width="1.3"/>
+      <rect x="11" y="11" width="${W - 22}" height="${H - 22}" rx="5" fill="none" stroke="${T.gold}" stroke-width=".5" opacity=".8"/>
+      ${corner(14, 14, 1, 1)}${corner(W - 14, 14, -1, 1)}${corner(14, H - 14, 1, -1)}${corner(W - 14, H - 14, -1, -1)}
+      <g font-family="${fontM}" fill="${T.gold}">${t(mid, 31, "AMY · SOUL CARD", 8.5, 'letter-spacing="2.6"')}</g>
+      ${art}
+      <g font-family="${fontD}" fill="${T.muted}" font-style="italic">${t(mid, 122, phaseLine, 8)}</g>
+      <g font-family="${fontD}" font-weight="600" fill="${T.text}">${t(mid, 146, name, nameSize.toFixed(1))}</g>
+      <g font-family="${fontD}" fill="${T.muted}">${t(mid, 160, born, 8)}</g>
+      <g stroke="${T.gold}" stroke-width=".6"><line x1="${mid - 42}" y1="171" x2="${mid - 6}" y2="171"/><line x1="${mid + 6}" y1="171" x2="${mid + 42}" y2="171"/></g>
+      <path d="M${mid} 167.5 L${mid + 3.5} 171 L${mid} 174.5 L${mid - 3.5} 171Z" fill="${T.gold}"/>
+      <g font-family="${fontD}" font-weight="600" fill="${T.text}">${t(mid, 189, line1, 9.4)}${line2 ? t(mid, 202, line2, 9.4) : ""}</g>
+      <rect x="22" y="214" width="${W - 44}" height="104" rx="7" fill="${T.box}" stroke="${T.gold}" stroke-width=".7"/>
+      <rect x="25" y="217" width="${W - 50}" height="98" rx="5" fill="none" stroke="${T.gold}" stroke-width=".3" opacity=".6"/>
+      <g font-family="${fontM}" fill="${T.gold}" letter-spacing="1.8">${t(mid, 228, "CANDLE", 5.8)}${t(mid, 254, "INTENTION", 5.8)}${t(mid, 293, (c.whenLabel || "Light on").toUpperCase(), 5.8)}</g>
+      <g font-family="${fontD}" font-weight="600" fill="${T.text}">${t(mid, 241, candleName(c), 11)}</g>
+      <g font-family="${fontD}" font-style="italic" fill="${T.text}">${intent.map((l, i) => t(mid, (intent.length === 1 ? 271 : 266.5) + i * 11.5, l, 10.5)).join("")}</g>
+      <g font-family="${fontD}" fill="${T.text}">${t(mid, 305, whenLine, 8.6)}</g>
+      <g font-family="${fontM}" fill="${T.muted}" letter-spacing="1.4">${t(mid, 333, "ASK ME YOUR…", 5.6)}</g>
+    </svg>`;
+  }
+
+  const isEmpty = (c) => !c.name && !c.date;
+  function render() {
+    const sheet = $("#sheet"); sheet.className = "sheet " + state.layout;
+    const n = state.layout === "four" ? 4 : 1;
+    sheet.innerHTML = "";
+    for (let i = 0; i < n; i++) {
+      const c = state.cards[i], w = document.createElement("div");
+      if (isEmpty(c) && n > 1) { w.className = "cw empty" + (i === state.active ? " on" : ""); w.textContent = `Card ${i + 1}: empty. Tap to fill it in.`; }
+      else { w.className = "cw" + (n > 1 ? " pick" : "") + (n > 1 && i === state.active ? " on" : ""); w.innerHTML = cardSVG(c); }
+      if (n > 1) w.onclick = () => select(i);
+      sheet.appendChild(w);
+    }
+    const tabs = $("#tabs"); tabs.hidden = n === 1; $("#btnCopy").hidden = n === 1;
+    tabs.innerHTML = "";
+    if (n > 1) for (let i = 0; i < 4; i++) { const b = document.createElement("button"); b.type = "button"; b.className = "b"; b.textContent = `Card ${i + 1}`; b.setAttribute("aria-pressed", String(i === state.active)); b.onclick = () => select(i); tabs.appendChild(b); }
+    const c = cur();
+    $("#cityNote").textContent = c.place ? `${c.place.name} · time zone ${c.place.tz}` : (c.date && !c.noTime && c.time ? "Choose a birth city so the Rising sign and birth time are right." : "");
+  }
+
+  const cur = () => state.cards[state.active];
+  function select(i) { state.active = i; fill(); render(); }
+  function fill() {
+    const c = cur();
+    $("#fName").value = c.name; $("#fDate").value = c.date; $("#fTime").value = c.time; $("#fNoTime").checked = c.noTime; $("#fTime").disabled = c.noTime;
+    $("#fCity").value = c.cityText || (c.place ? c.place.name : "");
+    const known = [...$("#fCandle").options].some((o) => o.value === c.candle);
+    $("#fCandle").value = known ? c.candle : "__other"; $("#fCandleOther").hidden = $("#fCandle").value !== "__other"; $("#fCandleOther").value = c.candleOther;
+    $("#fIntent").value = c.intent; $("#intentCount").textContent = `(${60 - c.intent.length} left)`;
+    if (!c.when) c.when = nextDay(DAY_OF[c.candle] != null ? DAY_OF[c.candle] : new Date().getDay());
+    $("#fWhen").value = c.when; $("#fWhenLabel").value = c.whenLabel;
+  }
+
+  /* ---------- The form ---------- */
+  const bind = (id, fn, ev = "input") => $(id).addEventListener(ev, (e) => { fn(e.target); render(); });
+  bind("#fName", (e) => (cur().name = e.value.trim()));
+  bind("#fDate", (e) => (cur().date = e.value));
+  bind("#fTime", (e) => (cur().time = e.value));
+  bind("#fNoTime", (e) => { cur().noTime = e.checked; $("#fTime").disabled = e.checked; }, "change");
+  bind("#fCandle", (e) => {
+    const c = cur(); c.candle = e.value; $("#fCandleOther").hidden = e.value !== "__other";
+    if (!c.whenTouched && DAY_OF[e.value] != null) { c.when = nextDay(DAY_OF[e.value]); $("#fWhen").value = c.when; }
+  }, "change");
+  bind("#fCandleOther", (e) => (cur().candleOther = e.value.trim()));
+  bind("#fIntent", (e) => { cur().intent = e.value; $("#intentCount").textContent = `(${60 - e.value.length} left)`; });
+  bind("#fWhen", (e) => { cur().when = e.value; cur().whenTouched = true; });
+  bind("#fWhenLabel", (e) => (cur().whenLabel = e.value), "change");
+
+  document.querySelectorAll("[data-theme]").forEach((b) => (b.onclick = () => { state.theme = b.dataset.theme; document.querySelectorAll("[data-theme]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); render(); }));
+  document.querySelectorAll("[data-layout]").forEach((b) => (b.onclick = () => { state.layout = b.dataset.layout; if (state.layout === "one") state.active = 0; document.querySelectorAll("[data-layout]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); fill(); render(); }));
+  $("#btnCopy").onclick = () => { const src = JSON.stringify(cur()); state.cards = state.cards.map(() => JSON.parse(src)); note("Copied to all four cards."); render(); };
+
+  /* ---------- City lookup: AMY's city list first, then any town in the world through the site's own lookup ---------- */
+  let cities = null, seq = 0, timer = null;
+  async function cityList() { if (cities) return cities; try { cities = await (await fetch("cities.json")).json(); } catch (e) { cities = []; } return cities; }
+  const list = $("#cityList");
+  function show(items) {
+    list.innerHTML = "";
+    items.forEach(([main, sub, place]) => { const b = document.createElement("button"); b.type = "button"; b.innerHTML = `${esc(main)}${sub ? ` <small>${esc(sub)}</small>` : ""}`; b.onmousedown = (e) => e.preventDefault(); b.onclick = () => { cur().place = place; cur().cityText = place.name; $("#fCity").value = place.name; list.hidden = true; render(); }; list.appendChild(b); });
+    list.hidden = !items.length;
+  }
+  $("#fCity").addEventListener("input", async (e) => {
+    const raw = e.target.value.trim(), q = raw.split(",")[0].trim().toLowerCase(), my = ++seq;
+    cur().cityText = raw; if (cur().place && raw !== cur().place.name) { cur().place = null; render(); }
+    clearTimeout(timer); if (q.length < 2) { show([]); return; }
+    const local = (await cityList()).filter((c) => c[0].toLowerCase().startsWith(q)).slice(0, 6).map((c) => [c[0], c[1], { name: `${c[0]}, ${c[1]}`, lat: c[2], lng: c[3], tz: c[4] }]);
+    if (my !== seq) return; show(local);
+    timer = setTimeout(async () => {
+      let places = []; try { const r = await fetch("/api/geo?q=" + encodeURIComponent(raw)); if (r.ok) places = (await r.json()).places || []; } catch (x) { places = []; }
+      if (my !== seq || !places.length) return;
+      show(places.map((p) => { const reg = p.region && p.region !== p.name ? p.region : ""; return [p.name, [reg, p.country].filter(Boolean).join(", "), { name: reg ? `${p.name}, ${reg}` : `${p.name}, ${p.country}`, lat: p.lat, lng: p.lng, tz: p.tz }]; }));
+    }, 280);
+  });
+  $("#fCity").addEventListener("blur", () => setTimeout(() => (list.hidden = true), 150));
+
+  /* ---------- Print and picture ---------- */
+  const note = (s) => { $("#note").textContent = s; if (s) setTimeout(() => { if ($("#note").textContent === s) $("#note").textContent = ""; }, 5000); };
+  $("#btnPrint").onclick = async () => { try { await document.fonts.ready; } catch (e) { /* print anyway */ } window.print(); };
+
+  // For the picture the fonts are tucked inside the card, so it looks the same in an email as on paper.
+  let fontCSS = null;
+  async function embeddedFonts() {
+    if (fontCSS !== null) return fontCSS;
+    try {
+      const css = await (await fetch("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Marcellus&display=swap")).text();
+      const blocks = css.split(/(?=\/\*)/).filter((b) => /\/\*\s*latin\s*\*\//.test(b));
+      const out = [];
+      for (const b of blocks) {
+        const m = b.match(/url\((https:[^)]+)\)/); if (!m) continue;
+        const blob = await (await fetch(m[1])).blob();
+        const data = await new Promise((res) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.readAsDataURL(blob); });
+        out.push(b.replace(/\/\*[^*]*\*\//, "").replace(m[1], data));
+      }
+      fontCSS = out.join("\n");
+    } catch (e) { fontCSS = ""; }
+    return fontCSS;
+  }
+  $("#btnPng").onclick = async () => {
+    const c = cur(); if (isEmpty(c)) { note("Fill in a name and birth date first."); return; }
+    note("Making the picture…");
+    const svg = cardSVG(c, { px: [750, 1050], fontCSS: await embeddedFonts() });
+    const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
+    const img = new Image();
+    img.onload = () => {
+      const cv = document.createElement("canvas"); cv.width = 750; cv.height = 1050;
+      cv.getContext("2d").drawImage(img, 0, 0, 750, 1050); URL.revokeObjectURL(url);
+      cv.toBlob((b) => { const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = `AMY-soul-card-${(c.name || "card").replace(/[^a-z0-9]+/gi, "-")}.png`; document.body.appendChild(a); a.click(); a.remove(); note("Picture downloaded."); }, "image/png");
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); note("The picture could not be made in this browser. Printing still works."); };
+    img.src = url;
+  };
+
+  /* ---------- Filled in from the site ("Print my soul card") ---------- */
+  // The details arrive after the # in the link, so they never reach the server.
+  try {
+    const h = new URLSearchParams(location.hash.slice(1));
+    if (h.get("d")) {
+      const c = state.cards[0];
+      c.name = (h.get("n") || "").slice(0, 40); c.date = h.get("d"); c.time = h.get("t") || ""; c.noTime = !c.time;
+      if (h.get("lat") && h.get("lng")) c.place = { name: h.get("c") || "", lat: +h.get("lat"), lng: +h.get("lng"), tz: h.get("tz") || BROWSER_TZ };
+      c.cityText = c.place ? c.place.name : "";
+      const k = h.get("k"); if (k) { if (DAY_OF[k] != null) c.candle = k; else { c.candle = "__other"; c.candleOther = k.slice(0, 34); } }
+      c.intent = (h.get("i") || "").slice(0, 60);
+      history.replaceState(null, "", location.pathname);
+    }
+  } catch (e) { /* start blank */ }
+
+  fill(); render();
+})();
+</script>
+</body>
+</html>
