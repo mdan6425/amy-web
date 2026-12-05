@@ -843,6 +843,12 @@ function panelSoulMap(body) {
   const row = el(`<div class="row"></div>`);
   if (!S.birth) { const b = el(`<button class="btn">See the sky you were born under</button>`); b.onclick = () => { closePanel(); AMYPortal.open(true); }; row.appendChild(b); }
   const ex = el(`<button class="btn">Explore with AMY</button>`); ex.onclick = () => askAmy("I'd like to explore myself a little."); row.appendChild(ex);
+  // A printable soul card. Their details travel after the # in the link, so they never reach the server.
+  if (S.p.birthDate) {
+    const bp = S.p.birthPlace, q = new URLSearchParams({ n: S.p.fullName || S.p.firstName || "", d: S.p.birthDate, t: S.p.birthTime || "", i: (S.intention && S.intention.text) || "" });
+    if (bp && bp.lat != null) { q.set("c", bp.name || ""); q.set("lat", (+bp.lat).toFixed(3)); q.set("lng", (+bp.lng).toFixed(3)); q.set("tz", bp.tz || ""); }
+    const pr = el(`<a class="btn" style="text-decoration:none;display:inline-block" href="altar-print.html#${q.toString()}" target="_blank" rel="noopener">Save or print my soul card</a>`); row.appendChild(pr);
+  }
   body.appendChild(row);
   body.appendChild(el(`<p class="small muted">Astrology, numerology and AMY's soul framework are symbolic traditions offered for reflection; each star says which one it comes from. Sky positions are computed and checked against Swiss Ephemeris. ${S.consent.memory ? "Your map is remembered with your permission." : "Your map lasts for this visit unless you choose to be remembered (You and your privacy)."}</p>`));
 }
