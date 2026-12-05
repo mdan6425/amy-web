@@ -96,6 +96,7 @@
   #studio .coll-cards span { flex: 0 0 auto; width: 96px; }
   @media (max-width: 600px) { #studio .coll-ed { grid-template-columns: 1fr; } #studio .coll-ed .coll-card { width: 170px; margin: 0 auto; } #studio .bundles { grid-template-columns: 1fr; } }
   #studio #stBuy { scroll-margin-top: 80px; }
+  #studio h1:focus { outline: none; }
   #studio .fine { font-size: 12.5px; color: rgba(243,230,207,.55); margin-top: 18px; line-height: 1.5; }
   .amy-flame { transform-origin: 120px 86px; animation: amyFlick 3.2s ease-in-out infinite; }
   .amy-glow { animation: amyGlow 3.2s ease-in-out infinite; }
