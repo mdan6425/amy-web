@@ -47,7 +47,10 @@
   .cw.on { outline-color: #e8c27a; }
   .cw.empty { display: grid; place-items: center; border: 1px dashed rgba(243,230,207,.25); border-radius: 10px; color: rgba(243,230,207,.45); font-size: 13px; text-align: center; padding: 14px; cursor: pointer; outline: 0; }
   .cw.pick { cursor: pointer; }
-  @media (max-width: 900px) { .wrap { grid-template-columns: 1fr; } .panel { position: static; } }
+  /* Pinned places, so anything a browser extension slips into the page cannot push the cards below the form. */
+  .wrap > .panel { grid-column: 1; grid-row: 1; }
+  .wrap > .sheet { grid-column: 2; grid-row: 1; }
+  @media (max-width: 900px) { .wrap { grid-template-columns: 1fr; } .panel { position: static; } .wrap > .sheet { grid-column: 1; grid-row: 1; } .wrap > .panel { grid-row: 2; } }
   @page { size: letter; margin: 0.4in; }
   @media print {
     .no-print { display: none !important; }
