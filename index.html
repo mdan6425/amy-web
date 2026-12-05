@@ -70,6 +70,13 @@ main { position: relative; min-height: 0; display: grid; grid-template-columns: 
 /* First visit */
 .welcome { overflow: auto; padding: clamp(16px, 4vw, 48px) clamp(16px, 4vw, 48px) 24px; display: grid; place-items: center; }
 .welcome-inner { width: min(1060px, 100%); display: grid; grid-template-columns: minmax(240px, 400px) 1fr; gap: clamp(24px, 5vw, 72px); align-items: center; }
+.hero-art { position: relative; }
+.hero-candle { position: absolute; right: -34px; bottom: -26px; width: 150px; padding: 0; border: 0; background: none; cursor: pointer; filter: drop-shadow(0 18px 30px rgba(0,0,0,.55)); }
+.hero-candle .hc-card { position: absolute; right: -54px; bottom: 4px; width: 78px; transform: rotate(6deg); }
+.hero-actions { display: flex; gap: 10px; flex-wrap: wrap; margin: 0 0 16px; }
+.btn.solid { background: linear-gradient(180deg, #f0cf88, #c9963f); color: #1b0d14; border: 0; }
+.menu .menu-gold { color: #f0cf88; }
+body.in-studio .app, body.in-studio .welcome { visibility: hidden; }
 .portrait { margin: 0; aspect-ratio: 4 / 5; border-radius: 220px 220px 18px 18px; overflow: hidden; border: 1px solid var(--line); background: var(--wine); box-shadow: 0 0 0 8px rgba(214,168,92,.05), 0 30px 80px rgba(0,0,0,.5); }
 .portrait img { width: 100%; height: 100%; object-fit: cover; object-position: 38% 30%; display: block; }
 .welcome h1 { font: 400 clamp(38px, 5.4vw, 66px)/1.04 var(--display); margin: 14px 0 12px; text-wrap: balance; letter-spacing: .01em; }
@@ -291,10 +298,136 @@ details.item summary { cursor: pointer; font: 400 12px/1.3 var(--display); lette
 @media (max-width: 860px) {
   .welcome-inner { grid-template-columns: 1fr; text-align: left; }
   .portrait { width: min(240px, 60vw); margin: 0 auto; border-radius: 150px 150px 16px 16px; }
+  .hero-art { width: min(240px, 60vw); margin: 0 auto; }
+  .hero-candle { width: 96px; right: -6px; bottom: -18px; }
+  .hero-candle .hc-card { width: 50px; right: -34px; }
   .pill { display: none; }
   .app.panel-open main { grid-template-columns: 1fr; }
   aside.panel { position: fixed; left: 0; right: 0; bottom: 0; height: 82%; z-index: 40; border-left: 0; border-top: 1px solid var(--gold); border-radius: 22px 22px 0 0; box-shadow: 0 -20px 60px rgba(0,0,0,.6); }
 }
+
+/* ===== Homepage, premium layout (Dec 2026) ===== */
+header.top { position: relative; z-index: 6; }
+.top .startover, .top .pill { display: none !important; }
+.wordmark { align-items: center; }
+.wm-star { width: 22px; height: 22px; }
+.wordmark b { font-size: 24px; letter-spacing: .32em; }
+.topnav { position: absolute; left: 50%; transform: translateX(-50%); display: flex; gap: clamp(14px, 2.4vw, 34px); }
+.topnav button { background: none; border: 0; color: var(--ivory); font: 400 15px/1 var(--body); padding: 8px 2px; opacity: .88; }
+.topnav button:hover { color: var(--gold); opacity: 1; }
+.welcome { display: block; overflow: auto; padding: 0 clamp(16px, 4vw, 48px) 40px; scroll-behavior: smooth; }
+.hero { max-width: 1180px; margin: 0 auto; display: grid; grid-template-columns: 1.05fr 1fr; gap: clamp(24px, 4vw, 56px); align-items: center; padding: clamp(10px, 2vw, 24px) 0 8px; }
+.hero-art { position: relative; padding-bottom: 40px; }
+.portrait { width: 84%; aspect-ratio: 4 / 4.4; border-radius: 300px 300px 22px 22px; }
+.portrait img { object-position: 30% 22%; }
+.hero-candle { position: absolute; right: 0; bottom: 0; width: 58%; filter: drop-shadow(0 26px 40px rgba(0,0,0,.6)); }
+.hero-candle .hc-c { display: block; width: 62%; }
+.hero-candle .hc-card { position: absolute; right: -4%; bottom: 14%; width: 44%; transform: rotate(6deg); filter: drop-shadow(0 14px 22px rgba(0,0,0,.5)); }
+.hero-copy .eyebrow { margin-bottom: 4px; }
+.welcome h1 { font-size: clamp(44px, 5.6vw, 76px); line-height: 1.02; margin: 10px 0 16px; }
+.welcome h1 em { font-family: 'Cormorant Garamond', serif; font-style: italic; color: #f0cf88; font-weight: 500; }
+.welcome p.lead { font-size: clamp(19px, 1.6vw, 22px); color: #e6d6c3; max-width: 36ch; margin-bottom: 24px; line-height: 1.5; }
+.btn.big { display: inline-flex; align-items: center; gap: 10px; font-size: 18px; padding: 13px 26px; }
+.btn.big svg { width: 20px; height: 20px; }
+.btn.solid.big { background: linear-gradient(180deg, #f0cf88, #c9963f); color: #1b0d14; box-shadow: 0 8px 24px rgba(214,168,92,.25); }
+.hero-actions { gap: 14px; margin-bottom: 20px; }
+.hero .composer { max-width: 520px; }
+.hero .starters { margin-top: 14px; }
+.hero .chip { font-size: 15px; padding: 7px 14px; }
+.free-note { margin: 14px 0 0; font-size: 14px; color: var(--mist); }
+.divider { max-width: 1180px; margin: 28px auto 6px; display: flex; align-items: center; gap: 14px; }
+.divider i { flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--line), rgba(214,168,92,.45)); }
+.divider i:last-child { background: linear-gradient(90deg, rgba(214,168,92,.45), var(--line), transparent); }
+.divider svg { width: 44px; height: 22px; }
+.band { max-width: 1180px; margin: 0 auto; padding: 22px 0 34px; }
+.band + .band { border-top: 1px solid rgba(214,168,92,.14); }
+.band-h { margin: 0 0 22px; text-align: center; font: 400 14px/1.2 var(--display); letter-spacing: .42em; text-transform: uppercase; color: var(--gold); }
+.band-h.small { font-size: 12px; margin-bottom: 10px; }
+.convo-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: clamp(20px, 4vw, 56px); align-items: center; max-width: 1020px; margin: 0 auto; }
+.convo-chat { display: grid; gap: 16px; }
+.cv-row { display: grid; grid-template-columns: 46px 1fr; gap: 14px; align-items: start; }
+.cv-me { width: 42px; height: 42px; border-radius: 99px; border: 1px solid var(--line); display: grid; place-items: center; color: var(--mist); }
+.cv-me svg { width: 22px; height: 22px; }
+.cv-face { width: 46px; height: 46px; border-radius: 99px; object-fit: cover; object-position: 40% 22%; border: 1px solid var(--gold); }
+.cv-b { margin: 0; padding: 12px 18px; border-radius: 16px; border: 1px solid rgba(214,168,92,.35); background: rgba(34,16,26,.7); font-size: 17px; line-height: 1.5; max-width: 46ch; }
+.cv-b.amy { background: linear-gradient(180deg, rgba(78,26,41,.45), rgba(34,16,26,.7)); }
+.cv-cap { margin: 0 0 0 60px; font-size: 14px; color: var(--mist); font-style: italic; }
+.first-light { border: 1px solid rgba(214,168,92,.55); border-radius: 18px; padding: 22px 26px 26px; text-align: center; background: radial-gradient(ellipse at 50% 120%, rgba(214,168,92,.16), transparent 60%), rgba(34,16,26,.6); box-shadow: inset 0 0 0 5px rgba(20,10,13,.6), inset 0 0 0 6px rgba(214,168,92,.25); }
+.first-light .sunline { width: 140px; height: 34px; display: block; margin: 0 auto 12px; }
+.first-light blockquote { margin: 0; font: italic 500 clamp(22px, 2.2vw, 28px)/1.35 'Cormorant Garamond', serif; color: #fff1dc; text-wrap: balance; }
+.yours-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(20px, 4vw, 56px); align-items: center; max-width: 1060px; margin: 0 auto; }
+.yours-art { position: relative; border: 0; padding: 0 0 20px; background: radial-gradient(ellipse at 40% 70%, rgba(78,26,41,.7), transparent 65%); cursor: pointer; }
+.yours-art .ya-c { width: 54%; display: block; margin-left: 6%; }
+.yours-art .ya-card { position: absolute; right: 2%; bottom: 14%; width: 40%; transform: rotate(6deg); filter: drop-shadow(0 18px 28px rgba(0,0,0,.55)); }
+.why3 { list-style: none; margin: 0; padding: 0; display: grid; }
+.why3 li { display: grid; grid-template-columns: 54px 1fr; gap: 16px; align-items: start; padding: 18px 0; border-bottom: 1px solid rgba(214,168,92,.18); }
+.why3 li:last-child { border-bottom: 0; }
+.why3 .ic { width: 50px; height: 50px; border-radius: 99px; border: 1px solid rgba(214,168,92,.6); display: grid; place-items: center; color: var(--gold); }
+.why3 .ic svg { width: 24px; height: 24px; }
+.why3 b { display: block; font: 400 14px/1.3 var(--display); letter-spacing: .24em; text-transform: uppercase; color: var(--gold); margin-bottom: 4px; }
+.why3 p { margin: 0; font-size: 17.5px; line-height: 1.5; color: #eadccb; }
+.concept { text-align: center; margin: 14px 0 0; font-size: 14px; color: var(--mist); font-style: italic; }
+.offer-grid { display: grid; grid-template-columns: 1fr 1fr 1.12fr; gap: 18px; }
+.offer { display: grid; grid-template-columns: 46% 1fr; gap: 12px; align-items: center; text-align: left; color: inherit; font: inherit; padding: 16px 18px 16px 10px; border-radius: 18px; border: 1px solid rgba(214,168,92,.38); background: linear-gradient(180deg, rgba(34,16,26,.85), rgba(20,10,13,.9)); cursor: pointer; transition: border-color .3s, transform .3s; }
+.offer:hover { border-color: var(--gold); transform: translateY(-2px); }
+.offer.feature { border-color: #e8c27a; box-shadow: 0 0 0 1px rgba(232,194,122,.35), 0 0 40px rgba(214,168,92,.18); }
+.lights { display: flex; align-items: flex-end; justify-content: center; }
+.lights span { display: block; width: 30%; margin: 0 -7%; filter: drop-shadow(0 10px 14px rgba(0,0,0,.45)); }
+.lights span.mid { width: 36%; }
+.lights.n1 span { width: 52%; } .lights.n5 span { width: 26%; margin: 0 -6%; } .lights.n5 span.mid { width: 31%; }
+.offer-art .lights { height: auto; padding-top: 18px; }
+.offer-art .lights span { width: 42%; margin: 0 -9%; } .offer-art .lights span.mid { width: 50%; }
+.offer-art .lights.n1 span { width: 62%; } .offer-art .lights.n5 span { width: 30%; margin: 0 -7.5%; } .offer-art .lights.n5 span.mid { width: 36%; }
+.offer h3 { margin: 0; font: 500 25px/1.1 'Cormorant Garamond', serif; color: #fff4e2; }
+.offer .pr { font: 500 30px/1.2 'Cormorant Garamond', serif; color: #f0cf88; margin: 4px 0 6px; }
+.offer p { margin: 0; font-size: 15.5px; line-height: 1.45; color: #e6d6c3; }
+.ritual { display: grid; grid-template-columns: 150px 1.3fr 1fr auto; gap: clamp(16px, 3vw, 36px); align-items: center; }
+.ritual .moon { width: 150px; height: 150px; }
+.ritual h2 { margin: 0 0 6px; font: italic 500 clamp(34px, 3.4vw, 46px)/1.1 'Cormorant Garamond', serif; color: #fff1dc; }
+.ritual p { margin: 0; font-size: 17px; color: #e6d6c3; }
+.checkin-card { border: 1px solid rgba(214,168,92,.5); border-radius: 16px; padding: 16px 18px; text-align: center; background: rgba(34,16,26,.65); }
+.checkin-card p { font: italic 500 20px/1.35 'Cormorant Garamond', serif; color: #fff1dc; }
+.ritual-btn { display: inline-flex; gap: 10px; align-items: center; font-size: 17px; padding: 12px 22px; white-space: nowrap; }
+.ritual-btn svg { width: 18px; height: 18px; }
+.home-foot { max-width: 1180px; margin: 10px auto 0; text-align: center; font-size: 13.5px; color: var(--mist); border-top: 1px solid rgba(214,168,92,.14); padding-top: 18px; }
+@media (max-width: 1100px) { .topnav { display: none; } }
+@media (max-width: 960px) {
+  .offer-grid { grid-template-columns: 1fr; }
+  .offer { grid-template-columns: 42% 1fr; }
+  .ritual { grid-template-columns: 1fr; text-align: center; justify-items: center; }
+  .ritual .moon { width: 120px; height: 120px; }
+}
+@media (max-width: 860px) {
+  .hero, .convo-grid, .yours-grid { grid-template-columns: 1fr; }
+  .hero-art { width: min(360px, 92vw); margin: 0 auto; padding-bottom: 30px; }
+  .portrait { width: 82%; margin: 0; border-radius: 200px 200px 18px 18px; }
+  .hero-candle { width: 60%; right: -2%; bottom: 0; }
+  .hero-candle .hc-card { width: 40%; right: 2%; }
+  .hero-candle { width: 56%; right: 4%; }
+  .hero-copy { text-align: left; }
+  .welcome h1 { font-size: 44px; }
+  .hero-actions .btn.big { flex: 1; justify-content: center; padding: 12px 10px; font-size: 15.5px; white-space: nowrap; gap: 7px; }
+  .hero-actions .btn.big svg { width: 17px; height: 17px; }
+  .yours-art { max-width: 380px; margin: 0 auto; width: 100%; }
+  .band-h { letter-spacing: .28em; font-size: 13px; }
+}
+
+.speak { display: flex; align-items: center; gap: 14px; width: 100%; max-width: 520px; margin: 0 0 12px; padding: 10px 16px 10px 10px; border-radius: 99px; border: 1px solid rgba(214,168,92,.55); background: linear-gradient(90deg, rgba(78,26,41,.7), rgba(34,16,26,.7)); text-align: left; color: var(--ivory); }
+.speak:hover { border-color: var(--gold); }
+.speak-ic { flex: 0 0 auto; width: 48px; height: 48px; border-radius: 99px; display: grid; place-items: center; background: radial-gradient(circle at 50% 40%, #f0cf88, #b9852f); color: #1b0d14; box-shadow: 0 0 0 6px rgba(214,168,92,.12); }
+.speak-ic svg { width: 22px; height: 22px; }
+.speak b { display: block; font: 400 18px/1.2 var(--body); font-weight: 500; }
+.speak small { display: block; font-size: 13.5px; color: var(--mist); line-height: 1.35; }
+.speak.listening .speak-ic { animation: speakPulse 1.4s ease-in-out infinite; }
+.speak.listening b::after { content: " · listening"; color: var(--gold); font-weight: 400; }
+@keyframes speakPulse { 50% { box-shadow: 0 0 0 12px rgba(214,168,92,.22); } }
+@media (prefers-reduced-motion: reduce) { .speak.listening .speak-ic { animation: none; } }
+.ex-tag { text-align: center; margin: -10px auto 22px; font-size: 15px; color: var(--mist); }
+.ex-tag span { display: inline-block; font: 400 11px/1 var(--display); letter-spacing: .2em; text-transform: uppercase; color: #1b0d14; background: var(--gold); border-radius: 99px; padding: 5px 9px; margin-right: 8px; vertical-align: 2px; }
+.convo-chat { opacity: .92; }
+.cv-try { justify-self: start; margin-left: 60px; }
+.app.talking .topnav { display: flex; }
+@media (max-width: 1100px) { .app.talking .topnav { display: none; } }
 </style>
 </head>
 <body>
@@ -313,7 +446,13 @@ details.item summary { cursor: pointer; font: 400 12px/1.3 var(--display); lette
 <div class="toast" id="toast" role="status" hidden></div>
 <div class="app" id="app">
   <header class="top">
-    <button class="wordmark" id="home" aria-label="AMY, back to the conversation"><b>AMY</b><span>ASK ME YOUR…</span></button>
+    <button class="wordmark" id="home" aria-label="AMY, back to the start"><svg class="wm-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0l1.6 10.4L24 12l-10.4 1.6L12 24l-1.6-10.4L0 12l10.4-1.6z" fill="#d6a85c"/></svg><b>AMY</b></button>
+    <nav class="topnav" aria-label="Main">
+      <button type="button" id="navTalk">Talk with AMY</button>
+      <button type="button" id="navCreate">Create a Candle</button>
+      <button type="button" id="navLights">Our Lights</button>
+      <button type="button" id="navRitual">Daily Ritual</button>
+    </nav>
     <div class="spacer"></div>
     <button class="startover" id="startOver" title="Clear this visit and begin again under the stars">Start over</button>
     <span class="pill" title="AMY is an AI guide, not a person">AI guide</span>
@@ -324,14 +463,15 @@ details.item summary { cursor: pointer; font: 400 12px/1.3 var(--display); lette
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
     </button>
     <nav class="menu" id="menu" aria-label="More of AMY">
+      <button id="menuCreate" class="menu-gold">Create my candle</button>
       <button data-open="soul-map">Your Soul Map</button>
+      <button data-open="candles">Candles and rituals</button>
       <button data-open="checkin">Daily check-in</button>
       <button data-open="mission">Your mission</button>
       <button data-open="today">Today's sky</button>
       <button data-open="light-work">Light Work, seven days</button>
       <button data-open="meditate">Meditations</button>
       <button data-open="library">The Library</button>
-      <button data-open="candles">Candles</button>
       <button data-open="sessions">Pastor and readers</button>
       <hr>
       <button data-open="me">You and your privacy</button>
@@ -342,26 +482,85 @@ details.item summary { cursor: pointer; font: 400 12px/1.3 var(--display); lette
   <main>
     <section class="stage" id="stage">
       <div class="welcome" id="welcome">
-        <div class="welcome-inner">
-          <figure class="portrait"><img id="portraitImg" alt="AMY, a woman in burgundy and gold beside a lit candle"></figure>
-          <div>
+        <section class="hero" aria-label="Welcome">
+          <div class="hero-art">
+            <figure class="portrait"><img id="portraitImg" alt="AMY, a woman in burgundy and gold beside a lit candle"></figure>
+            <button type="button" class="hero-candle" id="heroCandle" aria-label="Create your candle"></button>
+          </div>
+          <div class="hero-copy">
             <div class="eyebrow">Ask me your…</div>
-            <h1>What's on your mind?</h1>
-            <p class="lead">Ask me anything. We can begin wherever you are.</p>
+            <h1>A light made personal to <em>you</em>.</h1>
+            <p class="lead">Talk with AMY, shape your intention, and create a candle and seven-day ritual that reflects your journey.</p>
+            <div class="hero-actions">
+              <button type="button" class="btn solid big" id="talkAmy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>Talk with AMY</button>
+              <button type="button" class="btn big" id="createCandle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="7" y="8" width="10" height="13" rx="1.5"/><path d="M12 8V6M12 2.5c1.2 1.4 1.2 2.4 0 3.2-1.2-.8-1.2-1.8 0-3.2z"/></svg>Create my candle</button>
+            </div>
+            <button type="button" class="speak" id="speakAmy" hidden><span class="speak-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><span><b>Speak with AMY</b><small>Talk naturally. Your words appear as you speak, then tap send.</small></span></button>
             <form id="homeForm" class="composer" autocomplete="off">
               <label class="sr" for="homeInput">Your message to AMY</label>
-              <textarea id="homeInput" rows="1" placeholder="Ask me your next…"></textarea>
+              <textarea id="homeInput" rows="1" placeholder="What's on your mind?"></textarea>
               <button type="button" class="iconbtn mic" data-mic aria-label="Speak instead of typing" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
               <button class="send" aria-label="Send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
             </form>
             <div class="starters">
               <button class="chip" data-starter="need_to_talk">I need to talk</button>
               <button class="chip" data-starter="explore_myself">Explore myself</button>
-              <button class="chip" data-starter="set_intention">Set an intention</button>
+              <button class="chip" type="button" id="skyStarter">See the sky I was born under</button>
             </div>
-            <div class="clue"><svg viewBox="0 0 64 28" aria-hidden="true"><g fill="#d6a85c"><circle cx="6" cy="20" r="1.6"/><circle cx="24" cy="8" r="2.2"/><circle cx="44" cy="16" r="1.4" opacity=".5"/><circle cx="58" cy="6" r="1" opacity=".35"/></g><path d="M6 20L24 8" stroke="#d6a85c" stroke-width=".6" opacity=".7"/></svg>Your universe is waiting to unfold.</div>
+            <p class="free-note">Free to explore. No purchase required. AMY is an AI guide.</p>
           </div>
-        </div>
+        </section>
+
+        <div class="divider" aria-hidden="true"><i></i><svg viewBox="0 0 40 20"><path d="M6 19a14 14 0 0 1 28 0" fill="none" stroke="#d6a85c"/><g stroke="#d6a85c" stroke-width=".8"><path d="M20 2v4M10 6l2 3M30 6l-2 3M3 12l3 2M37 12l-3 2"/></g></svg><i></i></div>
+
+        <section class="band yours" aria-labelledby="yoursH">
+          <h2 class="band-h" id="yoursH">Your personalized candle</h2>
+          <div class="yours-grid">
+            <button type="button" class="yours-art" id="yoursArt" aria-label="Create your candle"></button>
+            <ul class="why3">
+              <li><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M12 21V11M12 11c0-4 3-6 7-6 0 4-3 6-7 6zM12 14c0-3-2.5-5-6-5 0 3 2.5 5 6 5z"/></svg></span><div><b>What it holds</b><p>Your intention, in your own words: new beginnings, courage and open roads, or whatever you bring.</p></div></li>
+              <li><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M12 2v20M2 12h20M5 5l14 14M19 5L5 19"/><circle cx="12" cy="12" r="3" fill="#140a0d"/></svg></span><div><b>Why this candle</b><p>AMY explains every choice: the colour, the botanicals in your sealed sachet, and the symbolism on your card.</p></div></li>
+              <li><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M16 3a9 9 0 1 0 5 13A7 7 0 0 1 16 3z"/></svg></span><div><b>How to work with it</b><p>Light it for seven days and follow a short daily practice from AMY, written around your intention.</p></div></li>
+            </ul>
+          </div>
+          <p class="concept">Concept preview. Each candle is photographed before orders open.</p>
+        </section>
+
+        <section class="band lights-band" id="ourLights" aria-labelledby="lightsH">
+          <h2 class="band-h" id="lightsH">Choose your light</h2>
+          <div class="offer-grid">
+            <button type="button" class="offer" data-bundle="one"><div class="offer-art" data-n="1"></div><div class="offer-t"><h3>One Light</h3><div class="pr">$25</div><p>One personalized 7-day intention candle with your soul card and guide.</p></div></button>
+            <button type="button" class="offer" data-bundle="three"><div class="offer-art" data-n="3"></div><div class="offer-t"><h3>Three Lights</h3><div class="pr">$65</div><p>Three personalized candles, three soul cards, and matching seven-day guides.</p></div></button>
+            <button type="button" class="offer feature" data-bundle="five"><div class="offer-art" data-n="5"></div><div class="offer-t"><h3>Five Lights Journey</h3><div class="pr">$99</div><p>Five candles, five soul cards and five practices: one journey for you, or lights for people you love.</p></div></button>
+          </div>
+          <p class="concept">Prices are provisional, plus shipping shown before you pay. Orders open soon; you can reserve your candle today.</p>
+        </section>
+
+        <section class="band convo" aria-labelledby="convoH">
+          <h2 class="band-h" id="convoH">An example conversation</h2>
+          <p class="ex-tag"><span>Example</span> This is how a first conversation can begin. Yours starts fresh, with your own words.</p>
+          <div class="convo-grid">
+            <div class="convo-chat">
+              <div class="cv-row"><span class="cv-me" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span><p class="cv-b">I want the right doors to open, and I want to walk through them with confidence.</p></div>
+              <div class="cv-row"><img class="cv-face" data-face alt="AMY"><p class="cv-b amy">I love that. It is a powerful intention: calling in the right opportunities, and the courage to say yes when they arrive. Let us carry it into your candle and a seven-day ritual to help you open, trust and move forward with confidence.</p></div>
+              <button type="button" class="btn cv-try" id="tryExample">Try it with your own words</button>
+            </div>
+            <div class="first-light">
+              <div class="band-h small">Your first light</div>
+              <svg class="sunline" viewBox="0 0 120 34" aria-hidden="true"><path d="M30 33a30 30 0 0 1 60 0" fill="none" stroke="#d6a85c"/><path d="M0 33h120" stroke="#d6a85c" stroke-width=".6"/></svg>
+              <blockquote>“May the right doors open, and may I walk through them with confidence.”</blockquote>
+            </div>
+          </div>
+        </section>
+
+        <section class="band ritual" id="dailyRitual" aria-labelledby="ritualH">
+          <svg class="moon" viewBox="0 0 160 160" aria-hidden="true"><defs><radialGradient id="mg" cx="40%" cy="38%" r="60%"><stop offset="0" stop-color="#f4ead8"/><stop offset=".7" stop-color="#b9a993"/><stop offset="1" stop-color="#6e6254"/></radialGradient></defs><circle cx="80" cy="80" r="62" fill="none" stroke="#d6a85c" stroke-width=".6" opacity=".6"/><circle cx="80" cy="80" r="36" fill="url(#mg)"/><circle cx="70" cy="70" r="6" fill="#8d8170" opacity=".35"/><circle cx="92" cy="88" r="4" fill="#8d8170" opacity=".3"/><path d="M26 66a16 16 0 1 0 0 28a12 12 0 1 1 0-28z" fill="#d6a85c"/><path d="M134 66a16 16 0 1 1 0 28a12 12 0 1 0 0-28z" fill="#d6a85c"/><path d="M80 2l2 8-2 3-2-3zM80 158l2-8-2-3-2 3z" fill="#d6a85c"/></svg>
+          <div class="ritual-copy"><h2>Return to your light.</h2><p>A free daily ritual to stay connected to your intention, whether or not you purchase a candle.</p></div>
+          <div class="checkin-card"><div class="band-h small">Today's check-in</div><p id="todayPrompt">What one door am I willing to open today?</p></div>
+          <button type="button" class="btn ritual-btn" id="doRitual">Do today's ritual <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        </section>
+
+        <footer class="home-foot"><a href="#me" style="color:inherit"><b>AMY Confidential</b></a> · What you share is never sold. AMY is an AI guide, and her thoughts are offered for reflection and entertainment. A candle supports an intention; it does not guarantee any result.</footer>
       </div>
       <div class="thread" id="thread" hidden><div class="thread-inner" id="threadInner" aria-live="polite"></div></div>
       <div class="dock" id="dock" hidden>
@@ -384,11 +583,14 @@ details.item summary { cursor: pointer; font: 400 12px/1.3 var(--display); lette
 <script src="amy-lib.js"></script>
 <script src="app.js"></script>
 <script src="amy-meanings.js"></script>
+<script src="amy-candle.js"></script>
+<script src="candle-studio.js"></script>
 <script src="journey.js"></script>
 <script src="soul-card.js"></script>
 <script src="sky-portal.js"></script>
 <script src="reading.js"></script>
 <script src="amy-space.js"></script>
 <script src="amy-ritual.js"></script>
+<script src="home.js"></script>
 </body>
 </html>
